@@ -1,0 +1,1081 @@
+// data.jsx — mock data for Srijau prototype.
+// Exposes everything to window for cross-file Babel scope.
+
+const STORIES = [
+  {
+    id: "dewi",
+    name: "Dewi",
+    age: 23,
+    city: "Bandung",
+    role: "Mahasiswi → Koordinator Proyek Surya",
+    hook: "Aku kira karier hijau hanya untuk insinyur laki-laki. Ternyata aku salah.",
+    match: 87,
+    bg: "linear-gradient(135deg, #D8A33A 0%, #C26A45 60%, #16402E 100%)",
+    icon: "Sun",
+    body: [
+      "Tahun terakhir kuliah ilmu lingkungan, aku panik. Semua teman bicara soal startup atau bank — aku tidak punya rencana.",
+      "Suatu malam aku ikut webinar gratis tentang energi surya. Pembicaranya perempuan, umurnya tidak jauh dariku. Dia bilang industri ini butuh ribuan orang dalam lima tahun, dan setengahnya bisa dimulai dari S1 mana saja.",
+      "Aku ambil kursus PV gratis enam minggu. Tiga bulan kemudian aku jadi koordinator lapangan untuk proyek 200 kWp di Bandung. Gaji pertama: Rp 9 juta.",
+      "Yang aku mau bilang ke kamu: kamu tidak harus tahu segalanya. Kamu hanya harus tahu langkah pertama."
+    ],
+  },
+  {
+    id: "sari",
+    name: "Sari",
+    age: 31,
+    city: "Jakarta",
+    role: "Staf admin → Analis ESG",
+    hook: "Tujuh tahun jadi admin. Sekarang aku menulis laporan ESG untuk perusahaan publik.",
+    match: 81,
+    bg: "linear-gradient(135deg, #2E6B4F 0%, #16402E 70%)",
+    icon: "FileText",
+    body: [
+      "Aku tidak benci pekerjaan adminku. Tapi aku tahu aku mau lebih.",
+      "Sertifikasi ESG Reporting yang aku ambil delapan minggu — dibayar beasiswa — adalah taruhan terbesarku. Sekarang aku pegang tiga klien.",
+      "Pesanku: pengalaman administratifmu bukan beban. Itu modal."
+    ],
+  },
+  {
+    id: "rina",
+    name: "Rina",
+    age: 36,
+    city: "Palembang",
+    role: "Ibu kembali bekerja → Analis Data Green Finance",
+    hook: "Empat tahun jeda karier. Pulih lewat kerja remote yang aku temukan di Srijau.",
+    match: 78,
+    bg: "linear-gradient(135deg, #C26A45 0%, #D8A33A 100%)",
+    icon: "Leaf",
+    body: [
+      "Anakku dua, masih kecil. Aku tidak bisa ke kantor jam 9–6. Tapi aku tidak mau berhenti.",
+      "Aku temukan peran Analis Data Green Finance — remote, fleksibel, ramah pemula. Sekarang aku kerja dari rumah, dan otakku hidup lagi."
+    ],
+  },
+  {
+    id: "lestari",
+    name: "Lestari",
+    age: 29,
+    city: "Sumatra Selatan",
+    role: "Eks-admin tambang → Teknisi O&M Surya",
+    hook: "Tambang batu bara tutup. Aku kira selesai. Ternyata baru mulai.",
+    match: 84,
+    bg: "linear-gradient(135deg, #16402E 0%, #2E6B4F 60%, #D8A33A 100%)",
+    icon: "Sun",
+    body: [
+      "Setelah PHK, aku ikut program transisi adil di daerahku. Kursus surya gratis tiga bulan.",
+      "Sekarang aku rawat panel di ladang surya 5 MW dekat rumah. Gaji lebih baik dari tambang. Dan paru-paruku bersih."
+    ],
+  },
+  {
+    id: "maya",
+    name: "Maya",
+    age: 28,
+    city: "Yogyakarta",
+    role: "Pengrajin sabun → Pengusaha hijau berdana",
+    hook: "Aku punya produk yang bagus. Yang aku tidak punya: akses ke modal dan B2B buyer.",
+    match: 82,
+    bg: "linear-gradient(135deg, #C26A45 0%, #2E6B4F 70%, #16402E 100%)",
+    icon: "Leaf",
+    body: [
+      "Sabun ramah lingkunganku laris di pasar lokal, tapi aku terjebak di skala kecil. Modal kerja terbatas. Aku tidak tahu ke mana mencari grant atau pembeli korporat.",
+      "Lewat Srijau, aku ikut kursus Green Entrepreneurship 4 minggu — fleksibel, online — dan dipasangkan dengan mentor pendanaan.",
+      "Tiga bulan kemudian: hibah BAPPENAS Rp 50 juta, kontrak supply ke dua hotel butik, dan tim kecilku tumbuh dari satu jadi empat orang.",
+      "Karier hijau bukan hanya 'cari kerja'. Bagi sebagian dari kita, itu berarti membangun perusahaan kita sendiri."
+    ],
+  },
+];
+
+const DIAGNOSTIC = [
+  {
+    q: "Tahap hidupmu saat ini?",
+    helper: "Ini hanya untuk menyesuaikan jalurmu — bukan menilai.",
+    key: "stage",
+    options: ["Pelajar / SMK", "Mahasiswa / fresh grad", "Sudah bekerja", "Kembali bekerja", "Wirausaha"],
+  },
+  {
+    q: "Bidang hijau apa yang menarik untukmu?",
+    helper: "Pilih satu yang paling membuatmu penasaran.",
+    key: "field",
+    options: ["Energi surya", "Sampah & sirkular", "Agritek", "Green finance", "Fashion lestari", "Konservasi", "ESG / kebijakan"],
+  },
+  {
+    q: "Pendidikan terakhirmu?",
+    key: "education",
+    options: ["SMA / SMK", "D3", "S1", "S2+"],
+  },
+  {
+    q: "Apa yang kamu butuhkan dari pekerjaan / pelatihan?",
+    helper: "Pilih sebanyak yang kamu mau — kami akan filter sesuai realitasmu.",
+    key: "needs",
+    multi: true,
+    options: ["Remote", "Jam fleksibel", "Pelatihan didanai", "Dekat lokasiku"],
+  },
+  {
+    q: "Tujuan utamamu sekarang?",
+    key: "goal",
+    options: ["Cari pekerjaan", "Ambil kursus", "Sertifikasi", "Buka usaha hijau", "Volunteer / kontribusi"],
+  },
+  {
+    q: "Berapa jam per minggu yang bisa kamu sisihkan?",
+    key: "time",
+    options: ["< 5 jam", "5 – 10 jam", "> 10 jam"],
+  },
+  {
+    q: "Seberapa yakin kamu soal karier hijau?",
+    helper: "Jawaban jujur — kami sesuaikan nada, bukan akses.",
+    key: "confidence",
+    options: ["Baru mulai eksplor", "Cukup yakin", "Sangat yakin"],
+  },
+];
+
+// Pathways with simple rule-based matching.
+const PATHWAYS = {
+  surya_student: {
+    title: "Koordinator Proyek Surya",
+    match: 87,
+    badges: ["Hiring now", "Entry-friendly", "Bandung"],
+    have: ["Latar ilmu lingkungan / sains", "Komunikasi & koordinasi"],
+    need: [
+      { label: "Kursus Solar PV (6 minggu)", funded: true, note: "2 opsi didanai" },
+      { label: "Magang lapangan 1 proyek", funded: false },
+    ],
+    nextStep: { kind: "course", id: "pv6" },
+    proof: "214 perempuan memulai jalur ini.",
+    accent: "var(--gold)",
+  },
+  esg_working: {
+    title: "Analis ESG / Keberlanjutan",
+    match: 81,
+    badges: ["Hiring now", "Hybrid OK", "Jakarta"],
+    have: ["Pengalaman administratif / pelaporan", "Detail & kerapian dokumen"],
+    need: [
+      { label: "Sertifikasi ESG Reporting (8 minggu)", funded: true, note: "Beasiswa tersedia" },
+    ],
+    nextStep: { kind: "course", id: "esg8" },
+    proof: "182 perempuan dengan latar admin pindah ke jalur ini.",
+    accent: "var(--gold)",
+  },
+  gf_remote: {
+    title: "Analis Data Green Finance (Remote)",
+    match: 78,
+    badges: ["Remote", "Fleksibel", "Ramah pemula"],
+    have: ["Disiplin kerja mandiri", "Kemampuan analisis dasar"],
+    need: [
+      { label: "Mini-course Green Finance (4 minggu)", funded: false },
+      { label: "1 sertifikasi data dasar", funded: true, note: "Didanai" },
+    ],
+    nextStep: { kind: "job", id: "gf_remote" },
+    proof: "96 ibu kembali bekerja lewat jalur ini.",
+    accent: "var(--gold)",
+  },
+  om_transition: {
+    title: "Teknisi O&M Surya",
+    match: 84,
+    badges: ["Transisi adil", "Hiring now", "Lokal"],
+    have: ["Pengalaman lapangan / operasional", "Disiplin K3"],
+    need: [
+      { label: "Kursus O&M Surya (3 bulan)", funded: true, note: "Program transisi adil" },
+    ],
+    nextStep: { kind: "course", id: "om3" },
+    proof: "63 pekerja eks-tambang pindah lewat jalur ini.",
+    accent: "var(--gold)",
+  },
+  default: {
+    title: "Spesialis Keberlanjutan Junior",
+    match: 75,
+    badges: ["Hiring now", "Multi-sektor"],
+    have: ["Minat & komitmen pada isu lingkungan"],
+    need: [
+      { label: "Foundations of Sustainability (4 minggu)", funded: true, note: "1 opsi didanai" },
+    ],
+    nextStep: { kind: "course", id: "sus4" },
+    proof: "412 perempuan memulai dari jalur ini.",
+    accent: "var(--gold)",
+  },
+  wirausaha_builder: {
+    title: "Pengusaha Hijau Berdana",
+    match: 82,
+    badges: ["Hibah tersedia", "Mentor pendanaan", "Online"],
+    have: ["Produk/bisnis yang sudah berjalan", "Jaringan pasar lokal"],
+    need: [
+      { label: "Kursus Green Entrepreneurship (4 minggu)", funded: false, note: "Online, fleksibel" },
+      { label: "Pendampingan pendanaan & grant mapping", funded: true, note: "Sesi mentor 1-on-1" },
+      { label: "Sertifikasi produk ramah lingkungan", funded: true, note: "Subsidi mitra" },
+    ],
+    nextStep: { kind: "course", id: "ge4" },
+    proof: "87 wirausaha perempuan mendapat hibah/investasi lewat jalur ini.",
+    accent: "var(--gold)",
+  },
+};
+
+function pickPathway(answers) {
+  const { stage, field, goal } = answers || {};
+  // Wirausaha intent wins — works for any field
+  if (goal === "Buka usaha hijau" || stage === "Wirausaha") return PATHWAYS.wirausaha_builder;
+  if (field === "Energi surya" && stage === "Mahasiswa / fresh grad") return PATHWAYS.surya_student;
+  if (field === "ESG / kebijakan" && stage === "Sudah bekerja") return PATHWAYS.esg_working;
+  if (field === "Green finance" && stage === "Kembali bekerja") return PATHWAYS.gf_remote;
+  if (field === "Energi surya" && stage === "Kembali bekerja") return PATHWAYS.om_transition;
+  if (field === "Energi surya") return PATHWAYS.surya_student;
+  if (field === "ESG / kebijakan") return PATHWAYS.esg_working;
+  if (field === "Green finance") return PATHWAYS.gf_remote;
+  return PATHWAYS.default;
+}
+
+const JOBS = [
+  { id: "j1", title: "Koordinator Proyek Surya", org: "SuryaNusantara", city: "Bandung", tags: ["Pemula", "Didanai"], match: 87 },
+  { id: "gf_remote", title: "Analis Data ESG (Remote)", org: "HijauData", city: "Remote", tags: ["Remote", "Fleksibel", "Pemula"], match: 80 },
+  { id: "j3", title: "Asisten Pengelolaan Sampah", org: "KotaBersih", city: "Surabaya", tags: ["Pemula"], match: 72 },
+  { id: "j4", title: "Spesialis Green Finance (Part-time)", org: "BankLestari", city: "Jakarta / Remote", tags: ["Remote", "Fleksibel"], match: 78 },
+  { id: "j5", title: "Teknisi O&M Surya", org: "Sumsel Energi", city: "Palembang", tags: ["Pemula", "Lokasi"], match: 84 },
+];
+
+const COURSES = [
+  { id: "pv6",  title: "Dasar Solar PV",          weeks: "6 minggu", price: "GRATIS (didanai)",     tags: ["Didanai", "Pemula"] },
+  { id: "esg8", title: "Sertifikasi ESG Reporting", weeks: "8 minggu", price: "Beasiswa tersedia",   tags: ["Didanai"] },
+  { id: "sus4", title: "Foundations of Sustainability", weeks: "4 minggu", price: "GRATIS",          tags: ["Didanai", "Remote"] },
+  { id: "ge4",  title: "Green Entrepreneurship",  weeks: "4 minggu", price: "Rp 0 — online",        tags: ["Fleksibel", "Remote"] },
+  { id: "om3",  title: "O&M Surya — Transisi Adil", weeks: "3 bulan", price: "GRATIS (transisi)",   tags: ["Didanai", "Lokasi"] },
+];
+
+const FILTERS = ["Remote", "Fleksibel", "Pemula", "Didanai", "Lokasi"];
+
+const FUNNEL = [
+  { stage: "Visited",         value: 10000, key: "awareness" },
+  { stage: "Engaged",         value: 4200,  key: "engagement" },
+  { stage: "Diagnostic",      value: 2600,  key: "consideration" },
+  { stage: "Saved",           value: 1900,  key: "activation" },
+  { stage: "Action",          value: 760,   key: "action" },
+  { stage: "Verified outcome",value: 168,   key: "outcome" },
+  { stage: "Referred",        value: 21,    key: "advocacy" },
+];
+
+// ---- Profile (mock account) ----
+const PROFILE_DEFAULT = {
+  name: "Dewi",
+  email: "dewi.r@email.com",
+  phone: "+62 812-3456-7890",
+  city: "Bandung",
+  stage: "Mahasiswa / fresh grad",
+  fields: ["Energi surya", "ESG / kebijakan"],
+  joined: "Maret 2026",
+  tierId: "gratis",
+  renewsOn: null,
+};
+
+// ---- Subscription tiers — FEATURE model (monthly) ----
+// What's paid for is acceleration + people + an outcome guarantee, never the
+// pathway itself (Free always keeps the diagnostic + Pathway Card).
+// `annualPerMonth` is the discounted monthly rate when billed annually.
+// `caps` is the cumulative capability set used to gate features & paywalls.
+const TIERS = [
+  {
+    id: "gratis",
+    name: "Gratis",
+    en: "Free",
+    tagline: "Jelajah",
+    enTagline: "Explore",
+    tag: "Gratis selamanya",
+    enTag: "Free forever",
+    priceLabel: "Rp 0",
+    enPriceLabel: "Rp 0",
+    pricePerMonth: 0,
+    annualPerMonth: 0,
+    months: 0,
+    accent: "var(--leaf)",
+    blurb: "Kamu tahu apa yang harus dilakukan.",
+    enBlurb: "You know what to do.",
+    perks: [
+      { id: "Cerita & konten lengkap", en: "Full stories & content" },
+      { id: "Diagnostik 90 detik + Pathway Card", en: "90-second diagnostic + Pathway Card" },
+      { id: "Telusur lowongan & kursus (filter dasar)", en: "Browse jobs & courses (basic filters)" },
+      { id: "1 outcome check-in", en: "1 outcome check-in" },
+    ],
+    caps: ["content", "diagnostic", "pathway", "listings", "checkin"],
+  },
+  {
+    id: "pemula",
+    name: "Pemula",
+    en: "Starter",
+    tagline: "Mulai bergerak",
+    enTagline: "Start moving",
+    tag: "Rp 29rb/bln",
+    enTag: "Rp 29k/mo",
+    priceLabel: "Rp 29.000",
+    enPriceLabel: "Rp 29,000",
+    pricePerMonth: 29000,
+    annualPerMonth: 23000,
+    months: 1,
+    accent: "var(--srijau-forest)",
+    blurb: "Kamu mulai bergerak.",
+    enBlurb: "You start moving.",
+    perks: [
+      { id: "Semua di Gratis", en: "Everything in Free" },
+      { id: "3 jalur alternatif + benchmark gaji", en: "3 alternate paths + salary benchmark" },
+      { id: "Review CV oleh Asisten AI (1×/bln)", en: "AI CV review (1×/mo)" },
+      { id: "Grup mentor 60 mnt (1×/bln) + sertifikat", en: "Group mentor 60 min (1×/mo) + certificate" },
+      { id: "Validasi outcome resmi", en: "Official outcome validation" },
+    ],
+    caps: ["content", "diagnostic", "pathway", "listings", "checkin",
+           "alt_paths", "salary", "filters_full", "cv_review", "group_mentor", "cert", "verify"],
+  },
+  {
+    id: "akselerasi",
+    name: "Akselerasi",
+    en: "Accelerate",
+    tagline: "Momentum penuh",
+    enTagline: "Full momentum",
+    tag: "Rp 39rb/bln",
+    enTag: "Rp 39k/mo",
+    priceLabel: "Rp 39.000",
+    enPriceLabel: "Rp 39,000",
+    pricePerMonth: 39000,
+    annualPerMonth: 31000,
+    months: 1,
+    popular: true,
+    accent: "var(--gold)",
+    blurb: "Kamu bergerak cepat dengan momentum.",
+    enBlurb: "You move fast, with momentum.",
+    perks: [
+      { id: "Semua di Pemula", en: "Everything in Starter" },
+      { id: "Matchmaking aktif — 5 match/minggu", en: "Active matchmaking — 5 matches/week" },
+      { id: "Asisten Karier (chatbot) 24/7", en: "Career Assistant (chatbot) 24/7" },
+      { id: "Pengingat WhatsApp + sinkron tenggat", en: "WhatsApp reminders + deadline sync" },
+      { id: "Status “Siap Aplikasi” — prioritas employer", en: "“Application-Ready” status — employer priority" },
+      { id: "2× review CV + 2× grup mentor / bln", en: "2× CV review + 2× group mentor / mo" },
+    ],
+    caps: ["content", "diagnostic", "pathway", "listings", "checkin",
+           "alt_paths", "salary", "filters_full", "cv_review", "group_mentor", "cert", "verify",
+           "active_match", "ai_assistant", "wa_sync", "deadline_track", "ready_status"],
+  },
+  {
+    id: "profesional",
+    name: "Profesional",
+    en: "Pro",
+    tagline: "Sampai kamu berdiri",
+    enTagline: "Until you stand",
+    tag: "Rp 49rb/bln",
+    enTag: "Rp 49k/mo",
+    priceLabel: "Rp 49.000",
+    enPriceLabel: "Rp 49,000",
+    pricePerMonth: 49000,
+    annualPerMonth: 39000,
+    months: 1,
+    accent: "var(--srijau-wine)",
+    blurb: "Kamu mendapatkan peran.",
+    enBlurb: "You land the role.",
+    perks: [
+      { id: "Semua di Akselerasi", en: "Everything in Accelerate" },
+      { id: "1-on-1 mentor 45 mnt / bln", en: "1-on-1 mentor 45 min / mo" },
+      { id: "3 warm intro / bln ke employer partner", en: "3 warm intros / mo to partner employers" },
+      { id: "Mock interview + review portofolio", en: "Mock interview + portfolio review" },
+      { id: "Garansi Outcome 90 hari", en: "90-day Outcome Guarantee" },
+      { id: "Alumni Circle (komunitas tertutup)", en: "Alumni Circle (private community)" },
+    ],
+    caps: ["content", "diagnostic", "pathway", "listings", "checkin",
+           "alt_paths", "salary", "filters_full", "cv_review", "group_mentor", "cert", "verify",
+           "active_match", "ai_assistant", "wa_sync", "deadline_track", "ready_status",
+           "mentor_1on1", "warm_intro", "mock_interview", "portfolio_review", "guarantee", "alumni"],
+  },
+];
+
+function tierById(id) { return TIERS.find(t => t.id === id) || TIERS[0]; }
+function tierIndex(id) { return TIERS.findIndex(t => t.id === id); }
+function tierHasCap(id, cap) { return (tierById(id).caps || []).includes(cap); }
+// Cheapest tier that unlocks a capability (for paywall "upgrade to X" copy).
+function tierForCap(cap) { return TIERS.find(t => (t.caps || []).includes(cap)) || TIERS[TIERS.length - 1]; }
+
+// 18-row capability matrix for the Tier Comparison screen.
+// Each value: true | false | "string note".
+const COMPARISON = [
+  { f: "Cerita & konten lengkap", en: "Full stories & content", v: [true, true, true, true] },
+  { f: "Diagnostik + Pathway Card", en: "Diagnostic + Pathway Card", v: [true, true, true, true] },
+  { f: "Telusur lowongan & kursus", en: "Browse jobs & courses", v: ["filter dasar|basic", true, true, true] },
+  { f: "3 jalur alternatif + benchmark gaji", en: "3 alternate paths + salary benchmark", v: [false, true, true, true] },
+  { f: "Review CV oleh Asisten AI", en: "AI CV review", v: [false, "1×/bln|1×/mo", "2×/bln|2×/mo", "tanpa batas|unlimited"] },
+  { f: "Grup mentor (60 mnt)", en: "Group mentor (60 min)", v: [false, "1×/bln|1×/mo", "2×/bln|2×/mo", "2×/bln|2×/mo"] },
+  { f: "Sertifikat partisipasi", en: "Participation certificate", v: [false, true, true, true] },
+  { f: "Matchmaking aktif (5/mgg)", en: "Active matchmaking (5/wk)", v: [false, false, true, true] },
+  { f: "Asisten Karier 24/7", en: "Career Assistant 24/7", v: [false, false, true, true] },
+  { f: "Pengingat WA + sinkron tenggat", en: "WA reminders + deadline sync", v: [false, false, true, true] },
+  { f: "Status “Siap Aplikasi”", en: "“Application-Ready” status", v: [false, false, true, true] },
+  { f: "1-on-1 mentor (45 mnt)", en: "1-on-1 mentor (45 min)", v: [false, false, false, "1×/bln|1×/mo"] },
+  { f: "Warm intro ke employer partner", en: "Warm intros to partner employers", v: [false, false, false, "3/bln|3/mo"] },
+  { f: "Mock interview + feedback", en: "Mock interview + feedback", v: [false, false, false, true] },
+  { f: "Review portofolio", en: "Portfolio review", v: [false, false, false, true] },
+  { f: "Garansi Outcome 90 hari", en: "90-day Outcome Guarantee", v: [false, false, false, true] },
+  { f: "Alumni Circle", en: "Alumni Circle", v: [false, false, false, true] },
+  { f: "Validasi outcome resmi (terverifikasi)", en: "Official verified outcome validation", v: [false, true, true, true] },
+];
+
+// Demo personas — each shows a different tier's journey end-to-end.
+const PERSONAS = [
+  { id: "dewi",    name: "Dewi",    tierId: "gratis",      pathwayKey: "surya_student",     progress: 1, city: "Bandung",          stage: "Mahasiswa / fresh grad" },
+  { id: "sari",    name: "Sari",    tierId: "pemula",      pathwayKey: "esg_working",       progress: 2, city: "Jakarta",          stage: "Sudah bekerja" },
+  { id: "lestari", name: "Lestari", tierId: "akselerasi",  pathwayKey: "om_transition",     progress: 2, city: "Sumatra Selatan",  stage: "Kembali bekerja" },
+  { id: "rina",    name: "Rina",    tierId: "profesional", pathwayKey: "gf_remote",         progress: 3, city: "Palembang",        stage: "Kembali bekerja" },
+];
+
+// ---- i18n: EN dictionary ----
+// Strings present here as keys (the Indonesian source) are translated when
+// lang === 'en'. If a string isn't found, the ID source is used unchanged.
+const STRINGS_EN = {
+  // Tab bar
+  "Beranda": "Home",
+  "Peluang": "Opportunities",
+  "Perjalananku": "My Journey",
+  "Profil": "Profile",
+  // Home hero
+  "Karier hijau,": "Green careers,",
+  "masa depanmu.": "your future.",
+  "Untuk perempuan Indonesia yang ingin tumbuh bersama bumi. Temukan jalurmu — pekerjaan, pelatihan, atau bisnis hijau.":
+    "For Indonesian women who want to grow with the earth. Find your path — a job, training, or a green business.",
+  "Cek kesiapan kariermu — 90 detik": "Check your green-career readiness — 90 seconds",
+  "Mulai cek karier — 90 detik": "Start your career check — 90 seconds",
+  "Gratis · tanpa login · 7 pertanyaan": "Free · no login · 7 questions",
+  "sudah dapat outcome terverifikasi": "already earned a verified outcome",
+  "Cek karier — 90 detik": "Check career — 90s",
+  "Tanpa login. 7 pertanyaan singkat.": "No login. 7 short questions.",
+  "Pekerjaan hijau 2030": "Green jobs by 2030",
+  "Outcome terverifikasi": "Verified outcomes",
+  "Mitra": "Partners",
+  "Kisah mereka": "Their stories",
+  "4 perempuan, 4 jalur": "4 women, 4 paths",
+  "Untuk mitra & dampak": "For partners & impact",
+  "Lihat funnel & outcome kami": "See our funnel & outcomes",
+  // Story
+  "Kisah": "Story",
+  "Baca kisahnya": "Read her story",
+  "Penasaran apakah karier hijau cocok untukmu?": "Curious if a green career fits you?",
+  "Cek dalam 90 detik. Tujuh pertanyaan, satu jalur yang dipersonalisasi.": "Check in 90 seconds. Seven questions, one personalized path.",
+  "Mulai cek karier": "Start career check",
+  "Kisah lain": "Other stories",
+  // Diagnostic
+  "Pertanyaan": "Question",
+  "dari": "of",
+  "Lihat jalurmu": "See your path",
+  "Lanjut": "Continue",
+  "Kembali": "Back",
+  "Pilih untuk lanjut →": "Choose to continue →",
+  // Pathway
+  "Jalurmu": "Your path",
+  "Srijau Pathway": "Srijau Pathway",
+  "match": "match",
+  "Kamu sudah punya": "You already have",
+  "Kamu perlu": "You'll need",
+  "Didanai": "Funded",
+  "Mulai langkah pertama": "Start the first step",
+  "Simpan & ingatkan saya": "Save & remind me",
+  "Kami menghormati pilihanmu. Tidak ada penilaian, tidak ada gerbang.": "We respect your choice. No judgment, no gates.",
+  "Langkah pertama": "First step",
+  // Login
+  "Simpan jalurmu": "Save your path",
+  "Satu ketuk untuk menyimpan dan menerima pengingat lembut.": "One tap to save and get gentle reminders.",
+  "Lanjut dengan WhatsApp": "Continue with WhatsApp",
+  "Lanjut dengan Google": "Continue with Google",
+  "Nanti saja": "Maybe later",
+  "Akun hanya untuk menyimpan jalurmu.": "Account is only for saving your path.",
+  "Tidak ada spam, tidak ada penilaian, data tidak dijual.": "No spam, no judgment, data never sold.",
+  // Journey
+  "Selamat datang kembali": "Welcome back",
+  "Halo,": "Hello,",
+  "Jalur tersimpan": "Saved path",
+  "Progress": "Progress",
+  "langkah selesai": "steps complete",
+  "Rencana langkahmu": "Your plan",
+  "Selesai": "Done",
+  "Langkah berikutnya": "Next step",
+  "Langkah": "Step",
+  "Mulai": "Start",
+  "Bagaimana kabarmu sejauh ini?": "How are you doing so far?",
+  "Sudah daftar kursus, mulai magang, atau diterima kerja? Centang yang sudah.":
+    "Enrolled, started an internship, or got hired? Tap what applies.",
+  "Daftar kursus": "Enrolled in a course",
+  "Mulai magang": "Started internship",
+  "Diterima kerja": "Got hired",
+  "Belum, butuh bantuan": "Not yet — need help",
+  "Telusuri lainnya": "Explore more",
+  "Lowongan & kursus lain": "Other jobs & courses",
+  "Sertifikasi & portofolio kecil": "Certification & a small portfolio",
+  "3 lowongan dicocokkan": "3 matched job openings",
+  "Kursus pertama": "First course",
+  // Opps
+  "Sesuai realitasmu": "Match your reality",
+  "Hapus filter": "Clear filters",
+  "Belum ada lowongan yang cocok dengan filtermu.": "No matching jobs for your filters yet.",
+  "Belum ada kursus yang cocok dengan filtermu.": "No matching courses for your filters yet.",
+  "Lowongan": "Jobs",
+  "Kursus": "Courses",
+  "Remote": "Remote",
+  "Fleksibel": "Flexible",
+  "Pemula": "Entry-level",
+  "Lokasi": "Nearby",
+  // Opp detail
+  "Kenapa cocok untukmu": "Why this fits you",
+  "Ramah pemula — tidak perlu pengalaman sebelumnya": "Beginner-friendly — no prior experience needed",
+  "Pendanaan tersedia — biaya tidak jadi penghalang": "Funding available — cost isn't a blocker",
+  "Hormati realitasmu — bisa dikerjakan jarak jauh / fleksibel": "Respects your reality — remote / flexible",
+  "Selaras dengan jalur tersimpanmu": "Aligned with your saved path",
+  "Daftar sekarang": "Enroll now",
+  "Lamar sekarang": "Apply now",
+  "Simpan untuk nanti": "Save for later",
+  "214 perempuan mendaftar bulan ini": "214 women enrolled this month",
+  "12 lamaran masuk minggu ini": "12 applications this week",
+  // Impact
+  "Dampak Srijau": "Srijau Impact",
+  "Untuk mitra & juri": "For partners & judges",
+  "Kami melaporkan": "We report",
+  "hasil nyata": "real outcomes",
+  ", bukan klik.": ", not clicks.",
+  "Funnel konversi 30 hari terakhir. Setiap titik drop-off adalah hipotesis yang sedang kami uji.":
+    "30-day conversion funnel. Every drop-off is a hypothesis we're testing.",
+  "lanjut dari tahap sebelumnya": "continue from the previous stage",
+  "North Star": "North Star",
+  "perempuan": "women",
+  "mendapat outcome hijau terverifikasi tahun ini — pekerjaan, sertifikasi, atau bisnis dimulai.":
+    "achieved a verified green outcome this year — a job, certification, or business started.",
+  "Tahap funnel yang sedang dites": "Funnel stages under test",
+  "Fokus bulan ini: tingkatkan Activation → Action dari 40% ke 50% dengan nudge WhatsApp 5 hari.":
+    "This month's focus: lift Activation → Action from 40% to 50% with a 5-day WhatsApp nudge.",
+  "Analisis operasi": "Operations analysis",
+  "Lihat aliran nilai 10 tahap": "See the 10-stage value stream",
+  "Lead time · throughput · cycle time · bottleneck": "Lead time · throughput · cycle time · bottleneck",
+  // Subscription / tiers
+  "Yang berbayar bukan informasi — melainkan percepatan, manusia, dan jaminan outcome.":
+    "What you pay for isn't information — it's acceleration, people, and an outcome guarantee.",
+  "Bulanan": "Monthly",
+  "Tahunan · hemat": "Annual · save",
+  "Direkomendasikan": "Recommended",
+  "bln": "mo",
+  "Ditagih tahunan": "Billed annually",
+  "Turun ke Gratis": "Downgrade to Free",
+  "Kamu tetap punya akses penuh ke diagnostik dan Pathway Card.":
+    "You still get full access to the diagnostic and Pathway Card.",
+  "Bandingkan paket": "Compare plans",
+  "Mulai gratis. Naik tingkat saat kamu siap.": "Start free. Level up when you're ready.",
+  // Paywall
+  "Apa yang terbuka": "What unlocks",
+  "Harga": "Price",
+  "Apa yang tetap gratis": "What stays free",
+  "Tetap gratis dulu": "Stay free for now",
+  "Naik tingkat": "Level up",
+  "Mentor bisa mempercepat 4×. Mau coba bulan ini?": "A mentor can speed you up 4×. Want to try this month?",
+  // Match detail
+  "Mengapa kamu cocok?": "Why this fits you",
+  "Rincian skor": "Score breakdown",
+  "Simpan": "Save",
+  "Lamar": "Apply",
+  "Tanya Mentor": "Ask a Mentor",
+  "Skor kecocokan": "Match score",
+  "Matchmaking minggu ini": "This week's matches",
+  "match baru minggu ini": "new matches this week",
+  "Hasil & Validasi": "Results & Validation",
+  "Minta verifikasi": "Request verification",
+  "Terverifikasi": "Verified",
+  "Dilaporkan sendiri": "Self-reported",
+  "oleh": "by",
+  "Sertifikat Outcome": "Outcome Certificate",
+  "Status tier": "Plan status",
+  "Aktifkan matchmaking aktif — 5 lowongan dipersonalisasi tiap minggu, langsung ke sini.":
+    "Turn on active matchmaking — 5 personalized openings each week, delivered right here.",
+  "Titik North Star": "The North Star point",
+  "Kami lacak": "We track",
+  "Berbayar": "Paid",
+  "Outcome terverifikasimu layak dirayakan. Unduh sertifikat resmi Srijau.":
+    "Your verified outcome deserves celebrating. Download your official Srijau certificate.",
+  "Lihat sertifikat": "View certificate",
+  "Bagikan cerita kamu": "Share your story",
+  "Sertifikat Hasil": "Certificate of Outcome",
+  "Diberikan kepada": "Awarded to",
+  "atas tercapainya outcome": "for achieving the outcome",
+  "Tim Outcome Srijau": "Srijau Outcome Team",
+  // Assist suite
+  "Asisten Karier": "Career Assistant",
+  "online 24/7": "online 24/7",
+  "Tulis pesan…": "Type a message…",
+  "CV Builder + Review AI": "CV Builder + AI Review",
+  "Unggah CV (PDF) — atau tulis di bawah": "Upload CV (PDF) — or write below",
+  "Draf CV-mu": "Your CV draft",
+  "Jalankan Review AI": "Run AI Review",
+  "Menganalisis…": "Analyzing…",
+  "Skor CV": "CV score",
+  "3 perbaikan prioritas": "3 priority fixes",
+  "Simpan & lanjut": "Save & continue",
+  "Lewati": "Skip",
+  "Ketuk untuk merekam jawabanmu": "Tap to record your answer",
+  "Latihan selesai!": "Practice complete!",
+  "Feedback praktisi (contoh):": "Practitioner feedback (sample):",
+  "skor": "score",
+  "Selesai": "Done",
+  // Mentor
+  "Mentor": "Mentor",
+  "Pesan sesi mentor": "Book a mentor session",
+  "Sesi 1-on-1 · 45 menit": "1-on-1 session · 45 min",
+  "Sesi grup · 60 menit": "Group session · 60 min",
+  "Pilih slot": "Pick a slot",
+  "Konfirmasi": "Confirm",
+  "Pilih slot dulu": "Pick a slot first",
+  "Mentor industri perempuan, dicocokkan dengan jalurmu. 1-on-1, 45 menit.":
+    "Women industry mentors, matched to your path. 1-on-1, 45 min.",
+  "Bergabung ke sesi mentor grup bulanan sesuai bidangmu.":
+    "Join a monthly group mentor session in your field.",
+  "Pesan": "Book",
+  "Ruang sesi": "Session room",
+  "menit": "min",
+  "Gabung panggilan video": "Join video call",
+  "Catatan sesi": "Session notes",
+  "Tandai selesai": "Mark complete",
+  "Sesi selesai!": "Session complete!",
+  "Sampai jumpa bulan depan.": "See you next month.",
+  // Referral
+  "Ajak 3, dapat 1 bulan gratis": "Invite 3, get 1 month free",
+  "Setiap teman yang menyelesaikan diagnostik membawamu satu langkah lebih dekat.":
+    "Every friend who finishes the diagnostic brings you one step closer.",
+  "Tersalin": "Copied",
+  "Salin": "Copy",
+  "Bagikan via WhatsApp": "Share via WhatsApp",
+  // Alumni
+  "Komunitas tertutup · Profesional": "Private community · Pro",
+  "Perempuan yang sudah berdiri — saling menarik naik.": "Women who've made it — pulling each other up.",
+  "Alumni terverifikasi": "Verified alumni",
+  // Payment
+  "Pembayaran": "Payment",
+  "Paket": "Plan",
+  "Ditagih bulanan": "Billed monthly",
+  "tahun": "year",
+  "Metode pembayaran": "Payment method",
+  "Bayar": "Pay",
+  "Pembayaran aman · batal kapan saja": "Secure payment · cancel anytime",
+  // Journey quick actions
+  "Alat bantumu": "Your tools",
+  "Tanya Asisten": "Ask Assistant",
+  "Siapkan CV": "Prep CV",
+  "Pesan Mentor": "Book Mentor",
+  "Latihan Interview": "Mock Interview",
+  "Ajak teman": "Invite friends",
+  "Onboarding": "Onboarding",
+  "Coba prototipe langsung di kanan →": "Try the live prototype on the right →",
+  "Empat tingkat, satu misi": "Four tiers, one mission",
+  "Naik tingkat saat kamu siap.": "Level up when you're ready.",
+  "Mulai": "Start",
+  "gratis": "free",
+  "Geser tabel ke samping untuk melihat semua →": "Swipe the table sideways to see all →",
+  "Pilih tingkatmu": "Choose your tier",
+  "Mulai gratis": "Start free",
+  "Pilih": "Choose",
+  "Fitur ini terbuka di tingkat berbayar": "This feature unlocks on a paid tier",
+  "batal kapan saja": "cancel anytime",
+  "Diagnostik, Pathway Card, & telusur peluang": "Diagnostic, Pathway Card & browsing opportunities",
+  "Bandingkan semua paket": "Compare all plans",
+  // Funnel stage labels
+  "Awareness": "Awareness", "Engagement": "Engagement", "Consideration": "Consideration",
+  "Activation": "Activation", "Action": "Action", "Outcome": "Outcome", "Advocacy": "Advocacy",
+  "Visited": "Visited", "Engaged": "Engaged", "Diagnostic": "Diagnostic", "Saved": "Saved",
+  "Verified outcome": "Verified outcome", "Referred": "Referred",
+  // WhatsApp
+  "Hai": "Hi",
+  "kursus Solar PV berdanai tutup 5 hari lagi — mau linknya?":
+    "your funded Solar PV course closes in 5 days — want the link?",
+  "Kirim linknya": "Send the link",
+  "selamat! Mau bagikan kisahmu untuk menyemangati perempuan lain?":
+    "congratulations! Want to share your story to inspire other women?",
+  "Bagikan": "Share",
+  "pendaftaranmu di":  "your enrollment in",
+  "tercatat. Kami pandu langkah selanjutnya.": "is recorded. We'll guide your next step.",
+  "Lihat progres": "See progress",
+  // Profile
+  "Akun & langganan": "Account & subscription",
+  "Detail akunmu": "Your account",
+  "Edit profil": "Edit profile",
+  "Nama": "Name",
+  "Email": "Email",
+  "Telepon": "Phone",
+  "Kota": "City",
+  "Tahap hidup": "Life stage",
+  "Bidang minat": "Interests",
+  "Bergabung": "Joined",
+  "Langgananmu": "Your subscription",
+  "Aktif sampai": "Active until",
+  "Ubah paket": "Change plan",
+  "Batalkan langganan": "Cancel subscription",
+  "Pilih paket Srijau": "Choose your Srijau plan",
+  "Semua paket mencakup akses kursus & green-job match-making.":
+    "All plans include course access & green-job match-making.",
+  "Paket saat ini": "Current plan",
+  "Pilih paket ini": "Choose this plan",
+  "Paling populer": "Most popular",
+  "Yakin ingin membatalkan?": "Cancel subscription?",
+  "Kamu akan kembali ke paket Bibit (gratis) di akhir periode tagihan.":
+    "You'll return to the free Seed plan at the end of your billing period.",
+  "Ya, batalkan": "Yes, cancel",
+  "Tidak, tetap berlangganan": "No, keep my plan",
+  "Bahasa": "Language",
+  "Indonesia": "Indonesian",
+  "Inggris": "English",
+  "Keluar": "Sign out",
+  "Simpan perubahan": "Save changes",
+  "Tutup": "Close",
+  "Pengaturan": "Settings",
+  // Tweaks UI strings (panel itself)
+  "Pengguna": "User",
+  "Demo": "Demo",
+  "Debug": "Debug",
+  "Tampilkan funnel stage": "Show funnel stage",
+  "Auto-nudge WhatsApp": "Auto-nudge WhatsApp",
+  "Reset prototipe": "Reset prototype",
+  "Mulai dari awal": "Start from scratch",
+  "Picu nudge WhatsApp": "Trigger WhatsApp nudge",
+  "Tampilkan toast": "Show toast",
+};
+
+// English versions of long-form content that isn't keyed in STRINGS_EN.
+// Stories and diagnostic questions live here.
+const STORIES_EN = {
+  dewi: {
+    role: "Student → Solar Project Coordinator",
+    hook: "I thought green careers were only for male engineers. I was wrong.",
+    body: [
+      "Final year of an environmental science degree and I was panicking. Every friend was talking about startups or banking — I had no plan.",
+      "One night I joined a free webinar on solar energy. The speaker was a woman, not much older than me. She said the industry would need thousands of people in five years, and half of them could start from any bachelor's degree.",
+      "I took a six-week funded PV course. Three months later I was a field coordinator on a 200 kWp project in Bandung. First paycheck: Rp 9 million.",
+      "What I want to say to you: you don't have to know everything. You just have to know the first step.",
+    ],
+  },
+  sari: {
+    role: "Admin → ESG Analyst",
+    hook: "Seven years as an admin. Now I write ESG reports for listed companies.",
+    body: [
+      "I didn't hate my admin job. But I knew I wanted more.",
+      "The 8-week ESG Reporting certification — paid by a scholarship — was my biggest bet. I have three clients now.",
+      "My message: your admin experience isn't baggage. It's capital.",
+    ],
+  },
+  rina: {
+    role: "Returning mother → Green Finance Data Analyst",
+    hook: "Four-year career gap. Recovered through a remote role I found on Srijau.",
+    body: [
+      "Two small kids. I can't do 9-to-6 at an office. But I didn't want to stop working.",
+      "I found a Green Finance Data Analyst role — remote, flexible, beginner-friendly. Now I work from home and my brain is alive again.",
+    ],
+  },
+  lestari: {
+    role: "Ex-mining admin → Solar O&M Technician",
+    hook: "The coal mine closed. I thought it was over. It was just the start.",
+    body: [
+      "After the layoff I joined a just-transition program in my region. A three-month funded solar course.",
+      "Now I service panels at a 5 MW solar farm near home. Better pay than the mine. And clean lungs.",
+    ],
+  },
+  maya: {
+    role: "Soap maker → Funded green entrepreneur",
+    hook: "I had a great product. What I didn't have: capital and B2B buyers.",
+    body: [
+      "My eco-friendly soaps sold well at local markets but I was stuck at small scale. Working capital was tight. I didn't know where to find grants or corporate buyers.",
+      "Through Srijau I took a 4-week Green Entrepreneurship course — flexible, online — and was paired with a funding mentor.",
+      "Three months later: a Rp 50 million BAPPENAS grant, supply contracts with two boutique hotels, and my small team grew from one to four people.",
+      "Green careers aren't just 'finding a job'. For some of us, it means building our own company.",
+    ],
+  },
+};
+
+const DIAGNOSTIC_EN = [
+  {
+    q: "What stage of life are you in?",
+    helper: "Just to tailor your path — not to judge.",
+    options: ["Student / vocational", "Undergrad / fresh grad", "Working", "Returning to work", "Entrepreneur"],
+  },
+  {
+    q: "Which green field interests you?",
+    helper: "Pick the one that intrigues you most.",
+    options: ["Solar energy", "Waste & circularity", "Agritech", "Green finance", "Sustainable fashion", "Conservation", "ESG / policy"],
+  },
+  {
+    q: "Highest level of education?",
+    options: ["High school / vocational", "Diploma", "Bachelor's", "Master's+"],
+  },
+  {
+    q: "What do you need from work / training?",
+    helper: "Pick as many as you want — we'll filter to your reality.",
+    options: ["Remote", "Flexible hours", "Funded training", "Near my location"],
+  },
+  {
+    q: "What's your main goal right now?",
+    options: ["Find a job", "Take a course", "Get certified", "Start a green business", "Volunteer / contribute"],
+  },
+  {
+    q: "How many hours per week can you spare?",
+    options: ["< 5 hours", "5 – 10 hours", "> 10 hours"],
+  },
+  {
+    q: "How confident do you feel about green careers?",
+    helper: "Honest answers — we adapt our tone, not your access.",
+    options: ["Just exploring", "Fairly confident", "Very confident"],
+  },
+];
+
+const PATHWAYS_EN = {
+  surya_student: { title: "Solar Project Coordinator",
+    have: ["Background in environmental science", "Communication & coordination"],
+    need: [
+      { label: "Solar PV course (6 weeks)", note: "2 funded options" },
+      { label: "1 field internship", note: null },
+    ],
+    badges: ["Hiring now", "Entry-friendly", "Bandung"],
+    proof: "214 women started this path.",
+  },
+  esg_working: { title: "ESG / Sustainability Analyst",
+    have: ["Admin / reporting experience", "Attention to detail"],
+    need: [
+      { label: "ESG Reporting certification (8 weeks)", note: "Scholarship available" },
+    ],
+    badges: ["Hiring now", "Hybrid OK", "Jakarta"],
+    proof: "182 admin-background women moved into this path.",
+  },
+  gf_remote: { title: "Green Finance Data Analyst (Remote)",
+    have: ["Disciplined self-direction", "Basic analytical skill"],
+    need: [
+      { label: "Green Finance mini-course (4 weeks)", note: null },
+      { label: "1 basic data certification", note: "Funded" },
+    ],
+    badges: ["Remote", "Flexible", "Beginner-friendly"],
+    proof: "96 returning mothers re-entered work through this path.",
+  },
+  om_transition: { title: "Solar O&M Technician",
+    have: ["Field / operational experience", "Safety discipline"],
+    need: [{ label: "Solar O&M course (3 months)", note: "Just-transition program" }],
+    badges: ["Just transition", "Hiring now", "Local"],
+    proof: "63 ex-mining workers moved through this path.",
+  },
+  default: { title: "Junior Sustainability Specialist",
+    have: ["Genuine interest in environmental issues"],
+    need: [{ label: "Foundations of Sustainability (4 weeks)", note: "1 funded option" }],
+    badges: ["Hiring now", "Multi-sector"],
+    proof: "412 women started here.",
+  },
+  wirausaha_builder: { title: "Funded Green Entrepreneur",
+    have: ["A running product / business", "Local market network"],
+    need: [
+      { label: "Green Entrepreneurship course (4 weeks)", note: "Online, flexible" },
+      { label: "Funding mentorship & grant mapping", note: "1-on-1 mentor session" },
+      { label: "Eco-product certification", note: "Partner-subsidized" },
+    ],
+    badges: ["Grants available", "Funding mentor", "Online"],
+    proof: "87 women entrepreneurs secured grants/investment through this path.",
+  },
+};
+
+// ============================================================
+//  VALUE STREAM — the 10-stage journey viewed as a flow system.
+//  Each stage carries operations metrics so we can reason about
+//  lead time, cycle time, throughput, capacity & bottlenecks.
+//  `in`/`out` = users per month entering / clearing the stage.
+//  cycleDays  = avg time a user dwells in the stage.
+//  wip        = users currently in-progress in the stage.
+//  capacity   = max users/month the stage can serve (null = elastic/automated).
+//  human      = stage relies on scarce human capacity (mentors, reviewers, employers).
+// ============================================================
+const VALUE_STREAM = {
+  // CURRENT state — before the tiered acceleration layer.
+  current: [
+    { key: "discovery",  stage: "Discovery",            in: 10000, out: 4200, cycleDays: 1,  wip: 360, capacity: null, human: false },
+    { key: "engagement", stage: "Engagement",           in: 4200,  out: 2600, cycleDays: 2,  wip: 320, capacity: null, human: false },
+    { key: "consider",   stage: "Consideration",        in: 2600,  out: 1900, cycleDays: 1,  wip: 150, capacity: null, human: false },
+    { key: "activation", stage: "Activation",           in: 1900,  out: 1240, cycleDays: 4,  wip: 280, capacity: null, human: false },
+    { key: "onboarding", stage: "Onboarding",           in: 1240,  out: 1040, cycleDays: 1,  wip: 70,  capacity: null, human: false },
+    { key: "skill",      stage: "Skill Building",       in: 1040,  out: 700,  cycleDays: 35, wip: 540, capacity: 1500, human: false, note: "kursi kursus mitra" },
+    { key: "match",      stage: "Matchmaking",          in: 700,   out: 430,  cycleDays: 12, wip: 220, capacity: null, human: false, note: "pencarian manual" },
+    { key: "assist",     stage: "Application & Assist",  in: 430,   out: 230,  cycleDays: 21, wip: 250, capacity: 120,  human: true,  bottleneck: true, note: "kapasitas mentor + review CV" },
+    { key: "outcome",    stage: "Outcome & Validation",  in: 230,   out: 168,  cycleDays: 42, wip: 130, capacity: null, human: true,  note: "latensi verifikasi employer" },
+    { key: "advocacy",   stage: "Advocacy",             in: 168,   out: 38,   cycleDays: 5,  wip: 30,  capacity: null, human: false },
+  ],
+  // OPTIMIZED state — after the tiered layer (AI assistant, active matchmaking
+  // push, WIP limit, "Siap Aplikasi" quality gate, warm intros, async verify).
+  optimized: [
+    { key: "discovery",  stage: "Discovery",            in: 10000, out: 4600, cycleDays: 1,  wip: 300, capacity: null, human: false },
+    { key: "engagement", stage: "Engagement",           in: 4600,  out: 3100, cycleDays: 1,  wip: 240, capacity: null, human: false },
+    { key: "consider",   stage: "Consideration",        in: 3100,  out: 2500, cycleDays: 1,  wip: 120, capacity: null, human: false },
+    { key: "activation", stage: "Activation",           in: 2500,  out: 1950, cycleDays: 2,  wip: 160, capacity: null, human: false },
+    { key: "onboarding", stage: "Onboarding",           in: 1950,  out: 1720, cycleDays: 1,  wip: 60,  capacity: null, human: false },
+    { key: "skill",      stage: "Skill Building",       in: 1720,  out: 1280, cycleDays: 28, wip: 470, capacity: 2400, human: false, note: "kursi diperluas + self-paced" },
+    { key: "match",      stage: "Matchmaking",          in: 1280,  out: 1010, cycleDays: 4,  wip: 150, capacity: null, human: false, note: "push 5 match/mgg, WIP-limit" },
+    { key: "assist",     stage: "Application & Assist",  in: 1010,  out: 720,  cycleDays: 9,  wip: 180, capacity: 900,  human: true,  note: "Asisten AI 24/7 + gate Siap Aplikasi" },
+    { key: "outcome",    stage: "Outcome & Validation",  in: 720,   out: 540,  cycleDays: 24, wip: 150, capacity: null, human: true,  bottleneck: true, note: "verifikasi async + warm intro" },
+    { key: "advocacy",   stage: "Advocacy",             in: 540,   out: 162,  cycleDays: 4,  wip: 60,  capacity: null, human: false },
+  ],
+};
+
+// The acceleration levers — each maps a tier capability to the flow metric it
+// improves. This is the operations story behind the tier model.
+const LEVERS = [
+  {
+    key: "ai-assist",
+    title: "Asisten Karier AI 24/7",
+    tier: "Akselerasi+",
+    targets: "assist",
+    metric: "Kapasitas + Cycle time",
+    effect: "Kapasitas tahap Assist 120 → 900/bln (elastis). Cycle time 21 → 9 hari.",
+    en: { title: "AI Career Assistant 24/7", metric: "Capacity + Cycle time", effect: "Assist-stage capacity 120 → 900/mo (elastic). Cycle time 21 → 9 days." },
+  },
+  {
+    key: "active-match",
+    title: "Matchmaking aktif (push 5/mgg)",
+    tier: "Akselerasi+",
+    targets: "match",
+    metric: "Cycle time + Throughput",
+    effect: "Dari pull manual → push. Cycle 12 → 4 hari, throughput +135%.",
+    en: { title: "Active matchmaking (push 5/wk)", metric: "Cycle time + Throughput", effect: "From manual pull → push. Cycle 12 → 4 days, throughput +135%." },
+  },
+  {
+    key: "wip-limit",
+    title: "Batas WIP 5 match/minggu",
+    tier: "Akselerasi+",
+    targets: "match",
+    metric: "WIP / fokus",
+    effect: "Membatasi work-in-progress agar fokus & konversi naik (prinsip kanban).",
+    en: { title: "WIP limit: 5 matches/week", metric: "WIP / focus", effect: "Caps work-in-progress so focus & conversion rise (kanban principle)." },
+  },
+  {
+    key: "ready-gate",
+    title: "Gate “Siap Aplikasi”",
+    tier: "Akselerasi+",
+    targets: "assist",
+    metric: "Quality / rework",
+    effect: "Hanya kandidat siap masuk antrian employer → mengurangi rework hilir.",
+    en: { title: "“Application-Ready” gate", metric: "Quality / rework", effect: "Only ready candidates enter the employer queue → less downstream rework." },
+  },
+  {
+    key: "warm-intro",
+    title: "Warm intro ke employer",
+    tier: "Profesional",
+    targets: "outcome",
+    metric: "Lead time + Konversi",
+    effect: "Melewati antrian lamaran dingin. Konversi Assist → Outcome +24pp.",
+    en: { title: "Warm intros to employers", metric: "Lead time + Conversion", effect: "Skips the cold-application queue. Assist → Outcome conversion +24pp." },
+  },
+  {
+    key: "async-verify",
+    title: "Verifikasi outcome async",
+    tier: "Berbayar",
+    targets: "outcome",
+    metric: "Cycle time",
+    effect: "Self-report dulu, verifikasi employer berjalan paralel. Cycle 42 → 24 hari.",
+    en: { title: "Async outcome verification", metric: "Cycle time", effect: "Self-report first, employer verify runs in parallel. Cycle 42 → 24 days." },
+  },
+  {
+    key: "group-mentor",
+    title: "Mentor grup (1-ke-banyak)",
+    tier: "Pemula+",
+    targets: "assist",
+    metric: "Kapasitas mentor",
+    effect: "Amortisasi kapasitas mentor langka lewat sesi grup, bukan 1-on-1.",
+    en: { title: "Group mentoring (1-to-many)", metric: "Mentor capacity", effect: "Amortizes scarce mentor capacity via group sessions, not 1-on-1." },
+  },
+];
+
+// Helper: derive summary KPIs from a value-stream array.
+function streamKpis(stream) {
+  const leadTime = stream.reduce((s, x) => s + x.cycleDays, 0);
+  const outcomes = stream.find(x => x.key === "outcome")?.out || 0;
+  const top = stream[0]?.in || 1;
+  const bottleneck = stream.find(x => x.bottleneck) || null;
+  const e2eConversion = +((outcomes / top) * 100).toFixed(1);
+  // Bottleneck utilization = WIP-driven demand vs capacity.
+  const util = bottleneck && bottleneck.capacity
+    ? Math.round((bottleneck.in / bottleneck.capacity) * 100)
+    : null;
+  return { leadTime, outcomes, e2eConversion, bottleneck, util };
+}
+
+// ============================================================
+//  MATCHMAKING — 5 dummy matches with transparent score breakdown.
+//  Score = skill·0.35 + constraint·0.30 + location·0.15 + lifestage·0.10 + interest·0.10
+// ============================================================
+const MATCHES = [
+  {
+    id: "m1", title: "Koordinator Proyek Surya", org: "SuryaNusantara", city: "Bandung",
+    match: 87, chips: ["Skill 88%", "Pemula ✓", "Didanai ✓"],
+    breakdown: { skill: 88, constraint: 90, location: 95, lifestage: 80, interest: 92 },
+    why: "Latar sains-lingkunganmu + kebutuhan pendanaan cocok dengan peran entry-level berdana ini di kotamu.",
+    enWhy: "Your environmental-science background + funding needs fit this funded entry role in your city.",
+    kind: "job",
+  },
+  {
+    id: "m2", title: "Analis Energi Terbarukan Junior", org: "EBT Lab", city: "Jakarta",
+    match: 82, chips: ["Skill 80%", "Pemula ✓"],
+    breakdown: { skill: 80, constraint: 78, location: 70, lifestage: 85, interest: 90 },
+    why: "Minat energi suryamu kuat; lokasi sedikit lebih jauh tapi peran sangat ramah pemula.",
+    enWhy: "Strong solar interest; location a bit farther but the role is very beginner-friendly.",
+    kind: "job",
+  },
+  {
+    id: "m3", title: "Asisten Riset Climate Tech", org: "IESR", city: "Jakarta / Hybrid",
+    match: 79, chips: ["Fleksibel ✓", "Skill 76%"],
+    breakdown: { skill: 76, constraint: 88, location: 72, lifestage: 82, interest: 80 },
+    why: "Format hybrid menghormati realitasmu; cocok untuk membangun portofolio riset.",
+    enWhy: "Hybrid format respects your reality; great for building a research portfolio.",
+    kind: "job",
+  },
+  {
+    id: "m4", title: "Magang Solar Engineering", org: "Xurya", city: "Bandung",
+    match: 76, chips: ["Pemula ✓", "Didanai ✓"],
+    breakdown: { skill: 70, constraint: 84, location: 95, lifestage: 70, interest: 88 },
+    why: "Magang berdana di kotamu — pintu masuk cepat ke pengalaman lapangan surya.",
+    enWhy: "A funded internship in your city — a fast door into hands-on solar experience.",
+    kind: "course",
+  },
+  {
+    id: "m5", title: "Sustainability Analyst Intern", org: "Green Indo", city: "Remote",
+    match: 74, chips: ["Remote ✓", "Skill 72%"],
+    breakdown: { skill: 72, constraint: 92, location: 60, lifestage: 78, interest: 76 },
+    why: "Sepenuhnya remote — fleksibilitas maksimum sambil kamu menyelesaikan kursus.",
+    enWhy: "Fully remote — maximum flexibility while you finish your course.",
+    kind: "job",
+  },
+];
+
+const SCORE_DIMS = [
+  { key: "skill",     label: "Kecocokan skill",  en: "Skill fit",      weight: 35 },
+  { key: "constraint",label: "Kecocokan kendala", en: "Constraint fit", weight: 30 },
+  { key: "location",  label: "Lokasi",           en: "Location",       weight: 15 },
+  { key: "lifestage", label: "Tahap hidup",      en: "Life stage",     weight: 10 },
+  { key: "interest",  label: "Minat",            en: "Interest",       weight: 10 },
+];
+
+// ---- Mentors (4) ----
+const MENTORS = [
+  { id: "anindya",  name: "Bu Anindya",  exp: "12 thn industri surya",      enExp: "12 yrs in solar industry",      city: "Bandung",  field: "Energi surya", initials: "AN", tone: "var(--gold)" },
+  { id: "kirana",   name: "Mbak Kirana", exp: "ESG analyst senior",         enExp: "Senior ESG analyst",            city: "Jakarta",  field: "ESG", initials: "KR", tone: "var(--srijau-forest)" },
+  { id: "maharani", name: "Bu Maharani", exp: "Green finance · ibu 2 anak", enExp: "Green finance · mom of 2",      city: "Jakarta",  field: "Green finance", initials: "MH", tone: "var(--srijau-wine)" },
+  { id: "bayu",     name: "Pak Bayu",    exp: "O&M surya regional",         enExp: "Regional solar O&M",            city: "Sumatra",  field: "Transisi", initials: "BY", tone: "var(--clay)" },
+];
+
+const MENTOR_SLOTS = ["Sen 10:00", "Sel 14:00", "Rab 09:30", "Kam 16:00", "Jum 11:00"];
+
+// ---- Outcome timeline (for Hasil & Validasi) ----
+const OUTCOMES = [
+  { at: "+6 minggu",  enAt: "+6 weeks",  label: "Terdaftar di kursus “Dasar Solar PV”", enLabel: "Enrolled in “Solar PV Basics”", status: "self", by: null },
+  { at: "+12 minggu", enAt: "+12 weeks", label: "Sertifikasi PV Dasar selesai", enLabel: "Solar PV Basics certification completed", status: "verified", by: "GreenSkills Academy" },
+  { at: "+6 bulan",   enAt: "+6 months", label: "Diterima sebagai Junior Solar Coordinator", enLabel: "Hired as Junior Solar Coordinator", status: "verified", by: "SuryaNusantara" },
+];
+
+// ---- AI Career Assistant — scripted quick replies ----
+const ASSIST_PROMPTS = [
+  { q: "Bagaimana cara siapkan CV?", en: "How do I prep my CV?",
+    a: "Mulai dari Pathway Card-mu — aku tarik skill yang sudah kamu punya. Lalu jalankan Review CV (1 menit) dan aku tandai 3 perbaikan prioritas. Mau aku buka CV Builder?",
+    enA: "Start from your Pathway Card — I'll pull the skills you already have. Then run the CV Review (1 min) and I'll flag 3 priority fixes. Want me to open the CV Builder?" },
+  { q: "Lowongan mana yang paling cocok?", en: "Which job fits me best?",
+    a: "Match teratasmu minggu ini: Koordinator Proyek Surya (87%) — skill cocok 88%, berdana, di Bandung. Mau lihat “Mengapa kamu cocok?”",
+    enA: "Your top match this week: Solar Project Coordinator (87%) — 88% skill fit, funded, in Bandung. Want to see “Why this fits you”?" },
+  { q: "Kursusnya gratis?", en: "Is the course free?",
+    a: "Untuk jalurmu, kursus Solar PV 6 minggu punya 2 opsi berdana — biaya Rp 0 untukmu. Tenggat pendaftaran 5 hari lagi. Aku kirim linknya via WhatsApp?",
+    enA: "For your path, the 6-week Solar PV course has 2 funded options — Rp 0 for you. Enrollment closes in 5 days. Shall I send the link via WhatsApp?" },
+];
+
+Object.assign(window, {
+  STORIES, DIAGNOSTIC, PATHWAYS, pickPathway,
+  JOBS, COURSES, FILTERS, FUNNEL,
+  PROFILE_DEFAULT, TIERS, tierById, tierIndex, tierHasCap, tierForCap,
+  COMPARISON, PERSONAS,
+  MATCHES, SCORE_DIMS, MENTORS, MENTOR_SLOTS, OUTCOMES, ASSIST_PROMPTS,
+  STRINGS_EN, STORIES_EN, DIAGNOSTIC_EN, PATHWAYS_EN,
+  VALUE_STREAM, LEVERS, streamKpis,
+});
