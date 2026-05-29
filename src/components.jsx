@@ -132,6 +132,21 @@ function useLocalizedPathway(pathway) {
 }
 window.useLocalizedPathway = useLocalizedPathway;
 
+// Viewport helper — true below `bp`px. Used by the responsive landing page to
+// switch Stories / Expert Share between a swipe carousel (mobile) and a grid
+// (desktop). NOT used inside the phone frame, which is always a narrow column.
+function useIsMobile(bp = 640) {
+  const [m, setM] = React.useState(typeof window !== "undefined" ? window.innerWidth < bp : false);
+  React.useEffect(() => {
+    const f = () => setM(window.innerWidth < bp);
+    f();
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, [bp]);
+  return m;
+}
+window.useIsMobile = useIsMobile;
+
 const {
   ArrowRight, ArrowLeft, Check, ChevronRight, ChevronDown, X, Bell, Bookmark, BookmarkCheck,
   Sun, Leaf, FileText, Recycle, Coins, Shirt, TreePine, Scale, Sparkles,
@@ -250,7 +265,52 @@ function StoryCard({ story: rawStory, onOpen, delay=0 }) {
   );
 }
 
-// ----- Job card ----------------------------------------------------------
+// ----- Expert card -------------------------------------------------------
+// Expert Share pieces: practitioner Q&A, visually distinct from StoryCard.
+// No "match %"; instead a portrait avatar, role/org credential and a pull quote.
+function ExpertCard({ expert, onOpen, delay = 0 }) {
+  const t = useT();
+  const lang = useLang();
+  const role = trL(expert.role, lang);
+  const field = trL(expert.field, lang);
+  const hook = trL(expert.hook, lang);
+  return (
+    <button
+      onClick={() => onOpen(expert)}
+      className="card anim-fade-up text-left w-full overflow-hidden flex flex-col"
+      style={{ animationDelay: `${delay}ms`, padding: 0 }}
+    >
+      <div className="relative px-4 pt-4 pb-3 flex items-center gap-3" style={{ background: expert.bg }}>
+        <div className="grain" style={{ position: "absolute", inset: 0 }} />
+        <div className="relative" style={{
+          width: 52, height: 52, borderRadius: 16, flexShrink: 0,
+          background: "rgba(255,254,250,.16)", border: "1.5px solid rgba(255,254,250,.5)",
+          display: "grid", placeItems: "center", backdropFilter: "blur(2px)",
+        }}>
+          <span className="serif-accent" style={{ color: "var(--ivory)", fontSize: 26, lineHeight: 1 }}>{expert.initials}</span>
+        </div>
+        <div className="relative" style={{ minWidth: 0 }}>
+          <div className="text-[10px] uppercase tracking-wider flex items-center gap-1" style={{ color: "rgba(255,254,250,.82)", fontWeight: 700 }}>
+            <Sparkles size={11} /> {t("Expert Share")}
+          </div>
+          <div className="font-display" style={{ fontSize: 18, color: "var(--ivory)", lineHeight: 1.15 }}>{expert.name}</div>
+          <div className="text-[12px]" style={{ color: "rgba(255,254,250,.85)", lineHeight: 1.25 }}>
+            {role} · {expert.org.split("—")[0].trim()}
+          </div>
+        </div>
+      </div>
+      <div className="px-4 pt-3 pb-4">
+        <span className="pill pill-leaf" style={{ fontSize: 10 }}><StoryIcon name={expert.icon} size={12} color="var(--srijau-forest)" /> {field}</span>
+        <div className="serif-accent mt-2" style={{ fontSize: 18, lineHeight: 1.3, color: "var(--srijau-wine)", textWrap: "pretty" }}>
+          “{hook}”
+        </div>
+        <div className="mt-3 flex items-center gap-1" style={{ color: "var(--clay)", fontSize: 13, fontWeight: 600 }}>
+          {t("Baca wawancara")} <ChevronRight size={14} />
+        </div>
+      </div>
+    </button>
+  );
+}
 function JobCard({ job, onOpen }) {
   return (
     <button onClick={onOpen} className="card w-full text-left p-4 flex flex-col gap-2 anim-fade-up">
@@ -434,7 +494,7 @@ function StageIndicator({ stage }) {
 Object.assign(window, {
   GoldButton, LeafButton, GhostButton,
   GrainProgress, ConstraintPill, ConstraintTag,
-  StoryCard, JobCard, CourseCard,
+  StoryCard, JobCard, CourseCard, ExpertCard,
   TabBar, Header, WhatsAppToast, StageIndicator, StoryIcon,
   // re-export icons used elsewhere
   ArrowRight, ArrowLeft, Check, ChevronRight, ChevronDown, X, Bookmark, BookmarkCheck,

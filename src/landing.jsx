@@ -25,19 +25,22 @@ function Reveal({ children, root, delay = 0, className = "" }) {
   );
 }
 
-function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk }) {
+function LandingPage({ onDiagnostic, onStory, onExpert, onChooseTier, onEnterHome, onMasuk, onOpenFullSurvey }) {
   const lang = useLang();
   const L = (id, en) => (lang === "en" ? en : id);
   const { Compass, FileText, Link2, HandHeart, Check, ChevronDown, Menu, X,
           ShieldCheck, ArrowRight, Phone, MessageCircle, Instagram, Youtube,
-          Sparkles, Lock } = LucideReact;
+          Sparkles, Lock, UserRound } = LucideReact;
 
   const rootRef = useRef(null);
+  const isMobile = useIsMobile();
   const [solid, setSolid] = useState(false);
   const [showBottom, setShowBottom] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [annual, setAnnual] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [tocOpen, setTocOpen] = useState(false);     // N17 Jalan Perubahan
+  const [methodOpen, setMethodOpen] = useState(false); // N19 Metodologi
 
   useEffect(() => {
     const el = rootRef.current;
@@ -57,7 +60,9 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
     { id: "misi", label: L("Misi", "Mission") },
     { id: "cara", label: L("Kapabilitas", "How") },
     { id: "cerita", label: L("Cerita", "Stories") },
+    { id: "pakar", label: L("Pakar", "Experts") },
     { id: "harga", label: L("Harga", "Pricing") },
+    { id: "dampak", label: L("Dampak", "Impact") },
     { id: "faq", label: "FAQ" },
   ];
 
@@ -100,8 +105,57 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
 
   const PRIMARY = L("Cek kesiapan kariermu — 90 detik", "Check your readiness — 90 seconds");
 
+  // Shared card renderers — reused by both the desktop grid and the mobile
+  // swipe carousel so the two stay identical.
+  const StoryMini = (it) => (
+    <button onClick={() => onStory(it.s)} className="card w-full text-left p-5 h-full flex flex-col anim-card" style={{ position: "relative", overflow: "hidden" }}>
+      <div className="flex items-center justify-between">
+        <span style={{ fontSize: 28 }}>{it.emoji}</span>
+        <span className="pill pill-gold" style={{ fontSize: 10 }}>{L("Tier", "Tier")} {lang === "en" ? it.enTier : it.tier}</span>
+      </div>
+      <div className="font-display mt-3" style={{ fontSize: 19, color: "var(--forest)" }}>{it.s.name}, {it.s.age} — {it.s.city}</div>
+      <div className="serif-accent mt-1.5" style={{ fontSize: 18, color: "var(--srijau-wine)", lineHeight: 1.3 }}>{it.blurb}</div>
+      <div className="mt-3 flex items-center gap-1.5 text-sm" style={{ color: "var(--leaf)", fontWeight: 600 }}>
+        → {it.role} <ChevronDown size={14} style={{ transform: "rotate(-90deg)" }} />
+      </div>
+    </button>
+  );
+
+  const ExpertMini = (e) => {
+    const role = trL(e.role, lang);
+    const field = trL(e.field, lang);
+    const hook = trL(e.hook, lang);
+    return (
+      <button onClick={() => onExpert(e)} className="card w-full text-left h-full flex flex-col overflow-hidden anim-card" style={{ padding: 0 }}>
+        <div className="relative px-5 pt-5 pb-4 flex items-center gap-3.5" style={{ background: e.bg }}>
+          <div className="grain" style={{ position: "absolute", inset: 0 }} />
+          <div className="relative" style={{ width: 58, height: 58, borderRadius: 18, flexShrink: 0, background: "rgba(255,254,250,.16)", border: "1.5px solid rgba(255,254,250,.55)", display: "grid", placeItems: "center" }}>
+            <span className="serif-accent" style={{ color: "var(--ivory)", fontSize: 30, lineHeight: 1 }}>{e.initials}</span>
+          </div>
+          <div className="relative" style={{ minWidth: 0 }}>
+            <div className="text-[10px] uppercase tracking-wider flex items-center gap-1" style={{ color: "rgba(255,254,250,.82)", fontWeight: 700 }}>
+              <Sparkles size={11} /> {L("Expert Share", "Expert Share")}
+            </div>
+            <div className="font-display" style={{ fontSize: 20, color: "var(--ivory)", lineHeight: 1.15 }}>{e.name}</div>
+            <div className="text-[12.5px]" style={{ color: "rgba(255,254,250,.88)", lineHeight: 1.3 }}>{role} · {e.org}</div>
+          </div>
+        </div>
+        <div className="px-5 pt-4 pb-5 flex flex-col flex-1">
+          <span className="pill pill-leaf" style={{ fontSize: 10, alignSelf: "flex-start" }}><StoryIcon name={e.icon} size={12} color="var(--srijau-forest)" /> {field}</span>
+          <div className="serif-accent mt-2.5" style={{ fontSize: 19, lineHeight: 1.32, color: "var(--srijau-wine)", textWrap: "pretty", flex: 1 }}>“{hook}”</div>
+          <div className="mt-3 flex items-center gap-1.5 text-sm" style={{ color: "var(--leaf)", fontWeight: 600 }}>
+            {L("Baca wawancara", "Read the interview")} <ChevronDown size={14} style={{ transform: "rotate(-90deg)" }} />
+          </div>
+        </div>
+      </button>
+    );
+  };
+
   return (
-    <div ref={rootRef} className="scroll-area" style={{ height: "100%", background: "var(--cream)", position: "relative" }}>
+    <>
+    <div ref={rootRef} className="scroll-area landing-scroll" style={{ height: "100%", background: "var(--cream)", position: "relative" }}>
+      {/* Touchpoint C — exit-intent banner (desktop only, once per session) */}
+      <ExitIntent onOpen={onOpenFullSurvey} />
       {/* ============ STICKY HEADER ============ */}
       <header className="sticky top-0 z-50" style={{
         background: solid ? "rgba(250,246,240,.88)" : "transparent",
@@ -173,12 +227,20 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
 
       {/* ============ S2 TRUST STRIP ============ */}
       <section style={{ background: "var(--ivory)", borderTop: "1px solid var(--mist)", borderBottom: "1px solid var(--mist)" }}>
-        <div className="mx-auto px-5 py-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2" style={{ maxWidth: 1180 }}>
+        <div className="mx-auto px-5 pt-4 pb-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2" style={{ maxWidth: 1180 }}>
           <span className="text-sm" style={{ color: "var(--ink)", fontWeight: 600 }}>{L("Dipercaya 12.000+ perempuan", "Trusted by 12,000+ women")}</span>
           <span style={{ width: 1, height: 16, background: "var(--mist-light)" }} className="hidden sm:block" />
           {["SuryaNusantara", "EBT Lab", "IESR", "GGGI Indonesia"].map(p => (
             <span key={p} className="font-display" style={{ fontSize: 15, color: "var(--forest)", opacity: .75 }}>{p}</span>
           ))}
+        </div>
+        <div className="mx-auto px-5 pb-3 text-center" style={{ maxWidth: 1180 }}>
+          <span className="text-[12.5px]" style={{ color: "var(--sage)" }}>
+            {L("Sistem pengukuran dampak kami terbuka. ", "Our impact-measurement system is open. ")}
+            <button onClick={() => goTo("dampak")} style={{ color: "var(--srijau-wine)", fontWeight: 600 }}>
+              {L("Cara kami mengukur", "How we measure")} →
+            </button>
+          </span>
         </div>
       </section>
 
@@ -249,25 +311,49 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
             <p className="mt-2" style={{ color: "var(--ink)", fontSize: 16 }}>{L("Setiap tahap hidup punya pintu masuknya sendiri.", "Every life stage has its own way in.")}</p>
           </div>
         </Reveal>
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {stories.map((it, i) => (
-            <Reveal key={i} root={rootRef.current} delay={i * 70}>
-              <button onClick={() => onStory(it.s)} className="card w-full text-left p-5 h-full flex flex-col anim-card" style={{ position: "relative", overflow: "hidden" }}>
-                <div className="flex items-center justify-between">
-                  <span style={{ fontSize: 28 }}>{it.emoji}</span>
-                  <span className="pill pill-gold" style={{ fontSize: 10 }}>{L("Tier", "Tier")} {lang === "en" ? it.enTier : it.tier}</span>
-                </div>
-                <div className="font-display mt-3" style={{ fontSize: 19, color: "var(--forest)" }}>{it.s.name}, {it.s.age} — {it.s.city}</div>
-                <div className="serif-accent mt-1.5" style={{ fontSize: 18, color: "var(--srijau-wine)", lineHeight: 1.3 }}>{it.blurb}</div>
-                <div className="mt-3 flex items-center gap-1.5 text-sm" style={{ color: "var(--leaf)", fontWeight: 600 }}>
-                  → {it.role} <ChevronDown size={14} style={{ transform: "rotate(-90deg)" }} />
-                </div>
-              </button>
-            </Reveal>
-          ))}
-        </div>
+        {isMobile ? (
+          <div className="mt-8 snap-x" style={{ marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }}>
+            {stories.map((it, i) => (
+              <div key={i} style={{ width: 290 }}>{StoryMini(it)}</div>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {stories.map((it, i) => (
+              <Reveal key={i} root={rootRef.current} delay={i * 70} className="h-full">{StoryMini(it)}</Reveal>
+            ))}
+          </div>
+        )}
         <div className="mt-10 text-center">
           <button onClick={onDiagnostic} className="btn btn-gold" style={{ fontSize: 15.5 }}>{L("Mulai jalanmu sendiri — gratis 90 detik", "Start your own path — free, 90 seconds")} <ArrowRight size={17} strokeWidth={2.4} /></button>
+        </div>
+      </section>
+
+      {/* ============ S5b EXPERT SHARE ============ */}
+      <section id="pakar" style={{ background: "var(--ivory)", borderTop: "1px solid var(--mist)" }}>
+        <div className="mx-auto px-5 py-16 md:py-24" style={{ maxWidth: 1100 }}>
+          <Reveal root={rootRef.current}>
+            <div className="text-center">
+              <div className="eyebrow" style={{ color: "var(--srijau-wine)", fontSize: 12, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase" }}>{L("Expert Share", "Expert Share")}</div>
+              <h2 className="font-display mt-2" style={{ fontSize: "clamp(26px,3.5vw,38px)", color: "var(--forest)", letterSpacing: "-.02em", textWrap: "balance" }}>
+                {L("Belajar langsung dari ", "Learn directly from ")}<em style={{ color: "var(--srijau-wine)" }}>{L("pemimpin perempuan hijau.", "women leading the green economy.")}</em>
+              </h2>
+              <p className="mt-2" style={{ color: "var(--ink)", fontSize: 16 }}>{L("Wawancara praktisi — pelajaran nyata dari lapangan, bukan teori.", "Practitioner interviews — real lessons from the field, not theory.")}</p>
+            </div>
+          </Reveal>
+          {isMobile ? (
+            <div className="mt-8 snap-x" style={{ marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }}>
+              {EXPERTS.map((e, i) => (
+                <div key={e.id} style={{ width: 300 }}>{ExpertMini(e)}</div>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {EXPERTS.map((e, i) => (
+                <Reveal key={e.id} root={rootRef.current} delay={i * 70} className="h-full">{ExpertMini(e)}</Reveal>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -354,43 +440,48 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
         </div>
       </section>
 
-      {/* ============ S7 TRUST DEEP + TESTIMONIALS ============ */}
+      {/* ============ S7 ★ BAGAIMANA KAMI MENGUKUR DAMPAK ★ ============ */}
+      <ImpactSection
+        lang={lang}
+        Reveal={Reveal}
+        rootRef={rootRef.current}
+        onOpenToC={() => setTocOpen(true)}
+        onOpenMethod={() => setMethodOpen(true)}
+      />
+
+      {/* ============ S8 CERITA & BUKTI (empty state) ============ */}
       <section className="mx-auto px-5 py-16 md:py-24" style={{ maxWidth: 1100 }}>
         <Reveal root={rootRef.current}>
-          <h2 className="font-display text-center" style={{ fontSize: "clamp(26px,3.5vw,38px)", color: "var(--forest)", letterSpacing: "-.02em" }}>
-            {L("Bukan klik. ", "Not clicks. ")}<em style={{ color: "var(--srijau-wine)" }}>{L("Outcome nyata.", "Real outcomes.")}</em>
-          </h2>
+          <div className="text-center mx-auto" style={{ maxWidth: 640 }}>
+            <h2 className="font-display" style={{ fontSize: "clamp(26px,3.5vw,38px)", color: "var(--forest)", letterSpacing: "-.02em" }}>
+              {L("Cerita yang ", "Stories ")}<em style={{ color: "var(--srijau-wine)" }}>{L("akan datang.", "yet to come.")}</em>
+            </h2>
+            <p className="mt-3" style={{ color: "var(--ink)", fontSize: 16, lineHeight: 1.55 }}>
+              {L("Cohort pertama dimulai [bulan] 2026. Cerita dan suara mereka akan kami muat di sini — apa adanya.",
+                 "The first cohort begins [month] 2026. Their stories and voices will live here — exactly as they are.")}
+            </p>
+          </div>
         </Reveal>
-        <div className="mt-9 grid sm:grid-cols-3 gap-4">
-          {[
-            { v: "1.500", l: L("perempuan menuju outcome (target Y1)", "women toward an outcome (Y1 target)") },
-            { v: "168", l: L("outcome terverifikasi (saat ini)", "verified outcomes (current)") },
-            { v: "84%", l: L("menyelesaikan jalur pertama mereka", "complete their first path") },
-          ].map((s, i) => (
-            <Reveal key={i} root={rootRef.current} delay={i * 70}>
-              <div className="card p-5 text-center">
-                <div className="font-display" style={{ fontSize: 38, color: "var(--srijau-wine)", lineHeight: 1, letterSpacing: "-.02em" }}>{s.v}</div>
-                <div className="mt-2 text-sm" style={{ color: "var(--ink)" }}>{s.l}</div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <div className="mt-6 grid md:grid-cols-3 gap-4">
-          {testimonials.map((tm, i) => (
-            <Reveal key={i} root={rootRef.current} delay={i * 70}>
-              <div className="card p-5 h-full flex flex-col">
-                <div className="serif-accent" style={{ fontSize: 19, color: "var(--forest)", lineHeight: 1.35, flex: 1 }}>{tm.q}</div>
-                <div className="mt-4">
-                  <div className="text-sm" style={{ color: "var(--forest)", fontWeight: 700 }}>{tm.who}</div>
-                  <div className="text-xs mt-0.5 flex items-center gap-1.5" style={{ color: "var(--srijau-forest)" }}>
-                    {tm.tier} · <span className="flex items-center gap-1"><ShieldCheck size={12} /> {L("Terverifikasi", "Verified")}</span>
-                  </div>
+        <div className="mt-9 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {[0, 1, 2].map((i) => (
+            <Reveal key={i} root={rootRef.current} delay={i * 80}>
+              <div className="card p-5 h-full flex flex-col items-center text-center" style={{ borderStyle: "dashed", background: "rgba(241,234,224,.5)" }}>
+                <div style={{ width: 56, height: 56, borderRadius: 999, background: "rgba(154,147,135,.14)", display: "grid", placeItems: "center" }}>
+                  <UserRound size={26} color="var(--sage)" strokeWidth={1.6} />
+                </div>
+                <div className="serif-accent mt-4" style={{ fontSize: 17, color: "var(--sage)", lineHeight: 1.35 }}>
+                  {L("Cerita akan tersedia setelah +12 minggu", "A story will appear after +12 weeks")}
                 </div>
               </div>
             </Reveal>
           ))}
         </div>
-        {/* partner logos */}
+        <div className="mt-7 text-center">
+          <button onClick={onDiagnostic} className="text-sm" style={{ color: "var(--srijau-wine)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}>
+            {L("Mau jadi cerita pertama? Daftar sekarang", "Want to be the first story? Start now")} <ArrowRight size={15} />
+          </button>
+        </div>
+        {/* partner logos retained */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
           {partners.map(p => (
             <span key={p} className="font-display" style={{ fontSize: 16, color: "var(--forest)", opacity: .6 }}>{p}</span>
@@ -444,8 +535,8 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
       {/* ============ S10 FOOTER ============ */}
       <footer style={{ background: "var(--charcoal)" }}>
         <div className="mx-auto px-5 py-12" style={{ maxWidth: 1100 }}>
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
+          <div className="grid md:grid-cols-5 gap-8">
+            <div className="md:col-span-2">
               <div className="flex items-center gap-2">
                 <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--gradient-srijau)", display: "grid", placeItems: "center" }}>
                   <span className="serif-accent" style={{ color: "var(--ivory)", fontSize: 16 }}>S</span>
@@ -454,8 +545,15 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
               </div>
               <div className="serif-accent mt-3" style={{ fontSize: 16, color: "var(--srijau-gold-soft)", lineHeight: 1.3 }}>{L("Karier hijau, dibangun perempuan.", "Green careers, built by women.")}</div>
             </div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wider mb-3" style={{ color: "var(--srijau-gold-soft)", fontWeight: 700 }}>{L("Dampak", "Impact")}</div>
+              <div className="flex flex-col gap-2 items-start">
+                <button onClick={() => setTocOpen(true)} className="text-sm text-left" style={{ color: "rgba(255,254,250,.7)" }}>{L("Jalan Perubahan Kami", "Our Pathway of Change")}</button>
+                <button onClick={() => setMethodOpen(true)} className="text-sm text-left" style={{ color: "rgba(255,254,250,.7)" }}>{L("Cara Kami Mengukur", "How We Measure")}</button>
+                <button onClick={() => setMethodOpen(true)} className="text-sm text-left" style={{ color: "rgba(255,254,250,.7)" }}>{L("Komitmen Transparansi", "Transparency Commitment")}</button>
+              </div>
+            </div>
             {[
-              { h: L("Produk", "Product"), items: [L("Diagnostik", "Diagnostic"), L("Paket", "Plans"), "Mentor", L("Komunitas Alumni", "Alumni Community")] },
               { h: L("Perusahaan", "Company"), items: [L("Tentang", "About"), L("Misi", "Mission"), L("Mitra", "Partners"), L("Kontak", "Contact")] },
               { h: "Legal", items: [L("Privasi (UU PDP)", "Privacy (PDP Law)"), L("Syarat", "Terms"), L("Keamanan", "Security")] },
             ].map((col, i) => (
@@ -469,6 +567,9 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
           </div>
           <div className="mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4" style={{ borderTop: "1px solid rgba(255,254,250,.12)" }}>
             <div className="text-[12px]" style={{ color: "rgba(255,254,250,.5)" }}>© 2026 Srijau · {L("Dibangun di Indonesia", "Built in Indonesia")}</div>
+            <button onClick={onOpenFullSurvey} className="text-[12px]" style={{ color: "var(--srijau-gold-soft)", fontWeight: 600 }}>
+              {L("Bagikan masukan untuk Srijau", "Share feedback for Srijau")} →
+            </button>
             <div className="flex items-center gap-4" style={{ color: "rgba(255,254,250,.7)" }}>
               <Instagram size={18} /><Youtube size={18} /><span className="text-sm font-semibold">in</span>
             </div>
@@ -490,6 +591,18 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
         <button onClick={onDiagnostic} className="btn btn-gold" style={{ padding: "11px 18px", fontSize: 14, flexShrink: 0 }}>{L("Cek kariermu", "Check yours")}</button>
       </div>
     </div>
+
+    {/* ============ N17 / N19 deep-dive overlays (siblings, so print can isolate them) ============ */}
+    {tocOpen && (
+      <TheoryOfChangeScreen
+        onClose={() => setTocOpen(false)}
+        onOpenMethod={() => { setTocOpen(false); setMethodOpen(true); }}
+      />
+    )}
+    {methodOpen && (
+      <MethodologyScreen onClose={() => setMethodOpen(false)} />
+    )}
+    </>
   );
 }
 

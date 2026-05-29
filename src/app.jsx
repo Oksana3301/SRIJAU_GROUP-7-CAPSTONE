@@ -101,6 +101,36 @@ function App() {
   const [toast, setToast] = useState(null);
   const [funnelStage, setFunnelStage] = useState("awareness");
   const [oppSheet, setOppSheet] = useState(null);
+  const [expert, setExpert] = useState(null);
+
+  // ---- Litmus-test survey state ----
+  const [surveySheet, setSurveySheet] = useState(null); // { mode: 'pathway' | 'feedback' }
+  const [autoSurveyDone, setAutoSurveyDone] = useState(false); // auto post-Pathway prompt shown once/session
+  const [fullSurveyOpen, setFullSurveyOpen] = useState(false);
+  const [surveyDashOpen, setSurveyDashOpen] = useState(false);
+
+  // Touchpoint A — auto-open the quick sheet 3s after the Pathway Card first
+  // appears, once per session. Never during diagnostic/checkout (the Pathway
+  // screen is neither).
+  useEffect(() => {
+    if (!pathwayOpen || !pathway || autoSurveyDone) return;
+    const id = setTimeout(() => setSurveySheet(prev => prev || { mode: "pathway" }), 3000);
+    return () => clearTimeout(id);
+  }, [pathwayOpen, pathway, autoSurveyDone]);
+
+  function closeSurveySheet() { setSurveySheet(null); setAutoSurveyDone(true); }
+  function submitSurveySheet() {
+    setSurveySheet(null);
+    setAutoSurveyDone(true);
+    setToast({
+      message: lang === "en"
+        ? "thank you! Rp 25,000 is on its way to your WhatsApp."
+        : "terima kasih! Rp 25.000 sedang kami kirim ke WhatsApp-mu.",
+      ctaLabel: "OK",
+      onAct: () => setToast(null),
+    });
+  }
+  function openFullSurvey() { setSurveySheet(null); setAutoSurveyDone(true); setFullSurveyOpen(true); }
 
   // Profile state
   const [profile, setProfile] = useState(PROFILE_DEFAULT);
@@ -137,6 +167,7 @@ function App() {
 
   // ---- Action handlers ----
   function openStory(s) { setStory(s); moveToStage("engagement"); }
+  function openExpert(e) { setExpert(e); moveToStage("engagement"); }
   function startDiagnostic() { setDiagOpen(true); moveToStage("consideration"); }
   function completeDiagnostic(answers) {
     const p = pickPathway(answers);
@@ -282,10 +313,21 @@ function App() {
         />
       );
     }
+    if (expert) {
+      return (
+        <ExpertScreen
+          expert={expert}
+          onBack={() => setExpert(null)}
+          onStartDiagnostic={() => { setExpert(null); startDiagnostic(); }}
+          onOpenExpert={(e) => setExpert(e)}
+        />
+      );
+    }
     if (tab === "home") {
       return (
         <HomeScreen
           onOpenStory={openStory}
+          onOpenExpert={openExpert}
           onStartDiagnostic={startDiagnostic}
           onOpenImpact={() => setImpactOpen(true)}
           onOpenCompare={() => setCompareOpen(true)}
@@ -329,6 +371,7 @@ function App() {
           onChangePlan={() => setSubOpen(true)}
           onCancelSub={() => setCancelOpen(true)}
           onReferral={() => setReferralOpen(true)}
+          onSurveyDash={() => setSurveyDashOpen(true)}
           onAlumni={() => {
             if (tierHasCap(profile.tierId, "alumni")) setAlumniOpen(true);
             else gate("alumni", lang === "en" ? "Alumni Circle" : "Alumni Circle");
@@ -348,7 +391,10 @@ function App() {
     return null;
   }
 
-  const hideTabBar = diagOpen || pathwayOpen || impactOpen || opsOpen || subOpen || compareOpen || resultsOpen || assistantOpen || cvOpen || interviewOpen || mentorOpen || !!sessionRoom || alumniOpen || !!matchSheet || !!story || !!oppSheet;
+  const hideTabBar = diagOpen || pathwayOpen || impactOpen || opsOpen || subOpen || compareOpen || resultsOpen || assistantOpen || cvOpen || interviewOpen || mentorOpen || !!sessionRoom || alumniOpen || !!matchSheet || !!story || !!expert || !!oppSheet;
+  // Floating feedback button: visible on the main navigable screens only —
+  // never during the diagnostic, login, or checkout (sacred), nor over a sheet.
+  const showFloating = !hideTabBar && !payment && !loginOpen && !surveySheet && !fullSurveyOpen && !surveyDashOpen;
 
   return (
     <LangContext.Provider value={lang}>
@@ -357,9 +403,11 @@ function App() {
           <LandingPage
             onDiagnostic={() => { setEntered(true); setTab("home"); startDiagnostic(); }}
             onStory={(s) => { setEntered(true); setStory(s); }}
+            onExpert={(e) => { setEntered(true); setExpert(e); }}
             onChooseTier={(id) => { setEntered(true); onChooseTier(id); }}
             onEnterHome={() => { setEntered(true); setTab("home"); }}
             onMasuk={() => { setEntered(true); setTab("home"); }}
+            onOpenFullSurvey={() => setFullSurveyOpen(true)}
           />
         </div>
       )}
@@ -590,9 +638,49 @@ function App() {
                 onClose={() => setToast(null)}
               />
             )}
+
+            {/* Touchpoint B — floating feedback button (non-sacred screens) */}
+            {showFloating && (
+              <FloatingFeedback
+                bottom={tab === "home" ? 150 : 92}
+                onClick={() => setSurveySheet({ mode: "feedback" })}
+              />
+            )}
+
+            {/* Touchpoint A & B — quick survey sheet */}
+            {surveySheet && (
+              <SurveySheet
+                mode={surveySheet.mode}
+                onClose={closeSurveySheet}
+                onSubmit={submitSurveySheet}
+                onOpenFull={openFullSurvey}
+              />
+            )}
           </div>
         </div>
       </div>
+      )}
+
+      {/* N15 — full survey page (reachable from app & landing) */}
+      {fullSurveyOpen && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "var(--cream)", display: "flex", justifyContent: "center" }}>
+          <div style={{ position: "relative", width: "100%", maxWidth: 460, boxShadow: "0 0 60px rgba(26,22,18,.18)" }}>
+            <FullSurveyScreen
+              onClose={() => setFullSurveyOpen(false)}
+              onStartPemula={() => { setFullSurveyOpen(false); setEntered(true); activateTier("pemula", false); }}
+              onReferral={() => { setFullSurveyOpen(false); setEntered(true); setReferralOpen(true); }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* N16 — survey results dashboard (from Account) */}
+      {surveyDashOpen && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "var(--cream)", display: "flex", justifyContent: "center" }}>
+          <div style={{ position: "relative", width: "100%", maxWidth: 460, boxShadow: "0 0 60px rgba(26,22,18,.18)" }}>
+            <SurveyResultsDashboard onClose={() => setSurveyDashOpen(false)} />
+          </div>
+        </div>
       )}
 
         <TweaksPanel title="Tweaks">
@@ -630,6 +718,26 @@ function App() {
             onChange={(v) => setTweak('autoNudge', v)}
           />
 
+          <TweakSection label="Survei (litmus test)" />
+          <TweakButton
+            label="Sheet cepat"
+            onClick={() => { setEntered(true); setSurveySheet({ mode: "feedback" }); }}
+          >
+            Buka sheet survei
+          </TweakButton>
+          <TweakButton
+            label="Survei lengkap"
+            onClick={() => setFullSurveyOpen(true)}
+          >
+            Buka halaman survei (N15)
+          </TweakButton>
+          <TweakButton
+            label="Dashboard hasil"
+            onClick={() => setSurveyDashOpen(true)}
+          >
+            Buka dashboard (N16)
+          </TweakButton>
+
           <TweakSection label="Debug" />
           <TweakButton
             label="Reset prototype"
@@ -639,12 +747,13 @@ function App() {
               setSavedPathway(null); setProgress(0); setOutcomeAsked(false);
               setImpactOpen(false); setToast(null); setFunnelStage("awareness");
               setOpsOpen(false);
-              setOppSheet(null); setEditOpen(false); setSubOpen(false); setCancelOpen(false);
+              setOppSheet(null); setExpert(null); setEditOpen(false); setSubOpen(false); setCancelOpen(false);
               setCompareOpen(false); setPaywall(null); setPersonaId("dewi");
               setMatchSheet(null); setResultsOpen(false); setCertOpen(false);
               setAssistantOpen(false); setCvOpen(false); setInterviewOpen(false);
               setMentorOpen(false); setSessionRoom(null); setReferralOpen(false);
               setAlumniOpen(false); setPayment(null);
+              setSurveySheet(null); setAutoSurveyDone(false); setFullSurveyOpen(false); setSurveyDashOpen(false);
               setProfile(PROFILE_DEFAULT);
               setEntered(false);
             }}
