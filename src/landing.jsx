@@ -10,7 +10,7 @@ function Reveal({ children, root, delay = 0, className = "" }) {
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      (entries) => entries.forEach(e => { if (e.isIntersecting) { setShown(true); io.disconnect(); } }),
+      (entries) => entries.forEach((e) => {if (e.isIntersecting) {setShown(true);io.disconnect();}}),
       { root: root || null, rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
     );
     io.observe(el);
@@ -20,29 +20,32 @@ function Reveal({ children, root, delay = 0, className = "" }) {
     <div ref={ref} className={className} style={{
       opacity: shown ? 1 : 0,
       transform: shown ? "none" : "translateY(20px)",
-      transition: `opacity .5s cubic-bezier(.22,1,.36,1) ${delay}ms, transform .5s cubic-bezier(.22,1,.36,1) ${delay}ms`,
-    }}>{children}</div>
-  );
+      transition: `opacity .5s cubic-bezier(.22,1,.36,1) ${delay}ms, transform .5s cubic-bezier(.22,1,.36,1) ${delay}ms`
+    }}>{children}</div>);
+
 }
 
-function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk }) {
+function LandingPage({ onDiagnostic, onStory, onExpert, onChooseTier, onEnterHome, onMasuk, onOpenFullSurvey }) {
   const lang = useLang();
-  const L = (id, en) => (lang === "en" ? en : id);
+  const L = (id, en) => lang === "en" ? en : id;
   const { Compass, FileText, Link2, HandHeart, Check, ChevronDown, Menu, X,
-          ShieldCheck, ArrowRight, Phone, MessageCircle, Instagram, Youtube,
-          Sparkles, Lock } = LucideReact;
+    ShieldCheck, ArrowRight, Phone, MessageCircle, Instagram, Youtube,
+    Sparkles, Lock, UserRound } = LucideReact;
 
   const rootRef = useRef(null);
+  const isMobile = useIsMobile();
   const [solid, setSolid] = useState(false);
   const [showBottom, setShowBottom] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [annual, setAnnual] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  const [tocOpen, setTocOpen] = useState(false); // N17 Jalan Perubahan
+  const [methodOpen, setMethodOpen] = useState(false); // N19 Metodologi
 
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
-    const onScroll = () => { setSolid(el.scrollTop > 80); setShowBottom(el.scrollTop > 520); };
+    const onScroll = () => {setSolid(el.scrollTop > 80);setShowBottom(el.scrollTop > 520);};
     el.addEventListener("scroll", onScroll, { passive: true });
     return () => el.removeEventListener("scroll", onScroll);
   }, []);
@@ -54,61 +57,112 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
   }
 
   const navItems = [
-    { id: "misi", label: L("Misi", "Mission") },
-    { id: "cara", label: L("Kapabilitas", "How") },
-    { id: "cerita", label: L("Cerita", "Stories") },
-    { id: "harga", label: L("Harga", "Pricing") },
-    { id: "faq", label: "FAQ" },
-  ];
+  { id: "misi", label: L("Misi", "Mission") },
+  { id: "cara", label: L("Kapabilitas", "How") },
+  { id: "cerita", label: L("Cerita", "Stories") },
+  { id: "pakar", label: L("Pakar", "Experts") },
+  { id: "harga", label: L("Harga", "Pricing") },
+  { id: "dampak", label: L("Dampak", "Impact") },
+  { id: "faq", label: "FAQ" }];
+
 
   const stories = [
-    { s: STORIES.find(x => x.id === "dewi"),    tier: "Gratis",      enTier: "Free",       blurb: L("“Saya bingung mau ke mana setelah lulus.”", "“I didn't know where to go after graduating.”"), role: L("Koordinator Proyek Surya", "Solar Project Coordinator"), emoji: "🎓" },
-    { s: STORIES.find(x => x.id === "sari"),    tier: "Pemula",      enTier: "Starter",    blurb: L("“Saya tidak mau mulai dari nol.”", "“I didn't want to start from zero.”"), role: L("Analis ESG", "ESG Analyst"), emoji: "💼" },
-    { s: STORIES.find(x => x.id === "lestari"), tier: "Akselerasi",  enTier: "Accelerate", blurb: L("“Industri saya hilang. Saya butuh cepat pindah.”", "“My industry vanished. I needed to move fast.”"), role: L("Teknisi O&M Surya", "Solar O&M Technician"), emoji: "⚒️" },
-    { s: STORIES.find(x => x.id === "rina"),    tier: "Profesional", enTier: "Pro",        blurb: L("“Saya butuh fleksibel, dan saya butuh teman.”", "“I needed flexibility, and I needed allies.”"), role: L("Analis Green Finance (Remote)", "Green Finance Analyst (Remote)"), emoji: "🏡" },
-  ];
+  { s: STORIES.find((x) => x.id === "dewi"), tier: "Gratis", enTier: "Free", blurb: L("“Saya bingung mau ke mana setelah lulus.”", "“I didn't know where to go after graduating.”"), role: L("Koordinator Proyek Surya", "Solar Project Coordinator"), emoji: "🎓" },
+  { s: STORIES.find((x) => x.id === "sari"), tier: "Pemula", enTier: "Starter", blurb: L("“Saya tidak mau mulai dari nol.”", "“I didn't want to start from zero.”"), role: L("Analis ESG", "ESG Analyst"), emoji: "💼" },
+  { s: STORIES.find((x) => x.id === "lestari"), tier: "Akselerasi", enTier: "Accelerate", blurb: L("“Industri saya hilang. Saya butuh cepat pindah.”", "“My industry vanished. I needed to move fast.”"), role: L("Teknisi O&M Surya", "Solar O&M Technician"), emoji: "⚒️" },
+  { s: STORIES.find((x) => x.id === "rina"), tier: "Profesional", enTier: "Pro", blurb: L("“Saya butuh fleksibel, dan saya butuh teman.”", "“I needed flexibility, and I needed allies.”"), role: L("Analis Green Finance (Remote)", "Green Finance Analyst (Remote)"), emoji: "🏡" }];
+
 
   const caps = [
-    { Icon: Compass,   t: L("Diagnostik 90 detik", "90-second diagnostic"), d: L("7 pertanyaan, satu jalur karier yang dipersonalisasi.", "7 questions, one personalized career path.") },
-    { Icon: FileText,  t: L("Pathway Card", "Pathway Card"), d: L("Kamu sudah punya apa, kamu perlu apa, satu langkah berikutnya.", "What you have, what you need, your one next step.") },
-    { Icon: Link2,     t: L("Matchmaking transparan", "Transparent matchmaking"), d: L("Lowongan & kursus yang cocok. Lengkap dengan alasan kenapa.", "Jobs & courses that fit — with the reasons why.") },
-    { Icon: HandHeart, t: L("Mentor + Validasi", "Mentor + Validation"), d: L("Dampingan manusia dan outcome yang diverifikasi nyata.", "Human support and real, verified outcomes.") },
-  ];
+  { Icon: Compass, t: L("Diagnostik 90 detik", "90-second diagnostic"), d: L("7 pertanyaan, satu jalur karier yang dipersonalisasi.", "7 questions, one personalized career path.") },
+  { Icon: FileText, t: L("Pathway Card", "Pathway Card"), d: L("Kamu sudah punya apa, kamu perlu apa, satu langkah berikutnya.", "What you have, what you need, your one next step.") },
+  { Icon: Link2, t: L("Matchmaking transparan", "Transparent matchmaking"), d: L("Lowongan & kursus yang cocok. Lengkap dengan alasan kenapa.", "Jobs & courses that fit — with the reasons why.") },
+  { Icon: HandHeart, t: L("Mentor + Validasi", "Mentor + Validation"), d: L("Dampingan manusia dan outcome yang diverifikasi nyata.", "Human support and real, verified outcomes.") }];
+
 
   const testimonials = [
-    { q: L("“Saya pindah dari admin ke ESG Analyst dalam 4 bulan.”", "“I moved from admin to ESG Analyst in 4 months.”"), who: "Sari, 31, Jakarta", tier: L("Tier Pemula", "Starter tier") },
-    { q: L("“Mentor Srijau menulis pengantar saya ke SuryaNusantara. Saya diterima minggu berikutnya.”", "“My Srijau mentor wrote my intro to SuryaNusantara. I was hired the next week.”"), who: "Dewi, 23, Bandung", tier: L("Tier Profesional", "Pro tier") },
-    { q: L("“Saya bisa kembali bekerja, dari rumah, tanpa memilih antara anak dan karier.”", "“I could return to work, from home, without choosing between my kids and my career.”"), who: "Rina, 36, Palembang", tier: L("Tier Profesional", "Pro tier") },
-  ];
+  { q: L("“Saya pindah dari admin ke ESG Analyst dalam 4 bulan.”", "“I moved from admin to ESG Analyst in 4 months.”"), who: "Sari, 31, Jakarta", tier: L("Tier Pemula", "Starter tier") },
+  { q: L("“Mentor Srijau menulis pengantar saya ke SuryaNusantara. Saya diterima minggu berikutnya.”", "“My Srijau mentor wrote my intro to SuryaNusantara. I was hired the next week.”"), who: "Dewi, 23, Bandung", tier: L("Tier Profesional", "Pro tier") },
+  { q: L("“Saya bisa kembali bekerja, dari rumah, tanpa memilih antara anak dan karier.”", "“I could return to work, from home, without choosing between my kids and my career.”"), who: "Rina, 36, Palembang", tier: L("Tier Profesional", "Pro tier") }];
+
 
   const partners = ["SuryaNusantara", "EBT Lab", "IESR", "GGGI Indonesia", "BAPPENAS", "Kemnaker", "GreenSkills Academy", "Xurya"];
 
   const faqs = [
-    { q: L("Apakah karier hijau cocok untuk saya?", "Is a green career right for me?"),
-      a: L("Mungkin lebih cocok dari yang kamu kira. Ada jalur untuk latar sains, non-sains, profesional, ibu, dan wirausaha. Coba diagnostik 90 detik untuk tahu jalurmu — gratis.", "Probably more than you think. There are paths for science, non-science, professionals, mothers, and entrepreneurs. Try the 90-second diagnostic to find yours — free.") },
-    { q: L("Berapa lama dari nol sampai dapat outcome?", "How long from zero to an outcome?"),
-      a: L("Bervariasi: kursus pendek 6 minggu, sertifikasi 8 minggu, transisi pekerjaan biasanya 3–6 bulan. Tier Profesional punya garansi 90 hari.", "It varies: 6-week short courses, 8-week certifications, job transitions usually 3–6 months. The Pro tier has a 90-day guarantee.") },
-    { q: L("Apakah saya butuh latar teknis atau sains?", "Do I need a technical or science background?"),
-      a: L("Tidak harus. Banyak peran (ESG, green finance, sustainability comms, bisnis sirkular) cocok untuk latar non-teknis.", "Not necessarily. Many roles (ESG, green finance, sustainability comms, circular business) suit non-technical backgrounds.") },
-    { q: L("Apa bedanya yang gratis dan berbayar?", "What's the difference between free and paid?"),
-      a: L("Gratis: diagnostik, Pathway Card, telusur lowongan, dan check-in outcome. Berbayar: review CV, kelas mikro, mentor, matchmaking aktif, warm intro ke employer, dan garansi outcome.", "Free: diagnostic, Pathway Card, job browsing, and outcome check-in. Paid: CV review, micro-courses, mentors, active matchmaking, warm intros to employers, and an outcome guarantee.") },
-    { q: L("Bagaimana cara membatalkan langganan?", "How do I cancel my subscription?"),
-      a: L("Satu klik di halaman Akun. Tanpa pertanyaan, tanpa biaya keluar. Akses gratis tetap bersamamu.", "One click on the Account page. No questions, no exit fees. Your free access stays with you.") },
-    { q: L("Bagaimana outcome diverifikasi?", "How are outcomes verified?"),
-      a: L("Untuk tier berbayar, outcome dikonfirmasi oleh partner — institusi kursus, sertifikator, atau employer. Kamu mendapat Sertifikat Hasil Srijau yang bisa diunduh.", "For paid tiers, outcomes are confirmed by partners — course institutions, certifiers, or employers. You get a downloadable Srijau Certificate of Outcome.") },
-  ];
+  { q: L("Apakah karier hijau cocok untuk saya?", "Is a green career right for me?"),
+    a: L("Mungkin lebih cocok dari yang kamu kira. Ada jalur untuk latar sains, non-sains, profesional, ibu, dan wirausaha. Coba diagnostik 90 detik untuk tahu jalurmu — gratis.", "Probably more than you think. There are paths for science, non-science, professionals, mothers, and entrepreneurs. Try the 90-second diagnostic to find yours — free.") },
+  { q: L("Berapa lama dari nol sampai dapat outcome?", "How long from zero to an outcome?"),
+    a: L("Bervariasi: kursus pendek 6 minggu, sertifikasi 8 minggu, transisi pekerjaan biasanya 3–6 bulan. Tier Profesional punya garansi 90 hari.", "It varies: 6-week short courses, 8-week certifications, job transitions usually 3–6 months. The Pro tier has a 90-day guarantee.") },
+  { q: L("Apakah saya butuh latar teknis atau sains?", "Do I need a technical or science background?"),
+    a: L("Tidak harus. Banyak peran (ESG, green finance, sustainability comms, bisnis sirkular) cocok untuk latar non-teknis.", "Not necessarily. Many roles (ESG, green finance, sustainability comms, circular business) suit non-technical backgrounds.") },
+  { q: L("Apa bedanya yang gratis dan berbayar?", "What's the difference between free and paid?"),
+    a: L("Gratis: diagnostik, Pathway Card, telusur lowongan, dan check-in outcome. Berbayar: review CV, kelas mikro, mentor, matchmaking aktif, warm intro ke employer, dan garansi outcome.", "Free: diagnostic, Pathway Card, job browsing, and outcome check-in. Paid: CV review, micro-courses, mentors, active matchmaking, warm intros to employers, and an outcome guarantee.") },
+  { q: L("Bagaimana cara membatalkan langganan?", "How do I cancel my subscription?"),
+    a: L("Satu klik di halaman Akun. Tanpa pertanyaan, tanpa biaya keluar. Akses gratis tetap bersamamu.", "One click on the Account page. No questions, no exit fees. Your free access stays with you.") },
+  { q: L("Bagaimana outcome diverifikasi?", "How are outcomes verified?"),
+    a: L("Untuk tier berbayar, outcome dikonfirmasi oleh partner — institusi kursus, sertifikator, atau employer. Kamu mendapat Sertifikat Hasil Srijau yang bisa diunduh.", "For paid tiers, outcomes are confirmed by partners — course institutions, certifiers, or employers. You get a downloadable Srijau Certificate of Outcome.") }];
 
-  const PRIMARY = L("Cek kesiapan kariermu — 90 detik", "Check your readiness — 90 seconds");
+
+  const PRIMARY = L("Cek kesiapan kariermu", "Check your readiness");
+
+  // Shared card renderers — reused by both the desktop grid and the mobile
+  // swipe carousel so the two stay identical.
+  const StoryMini = (it) =>
+  <button onClick={() => onStory(it.s)} className="card w-full text-left p-5 h-full flex flex-col anim-card" style={{ position: "relative", overflow: "hidden" }}>
+      <div className="flex items-center justify-between">
+        <span style={{ fontSize: 28 }}>{it.emoji}</span>
+        <span className="pill pill-gold" style={{ fontSize: 10 }}>{L("Tier", "Tier")} {lang === "en" ? it.enTier : it.tier}</span>
+      </div>
+      <div className="font-display mt-3" style={{ fontSize: 19, color: "var(--forest)" }}>{it.s.name}, {it.s.age} — {it.s.city}</div>
+      <div className="serif-accent mt-1.5" style={{ fontSize: 18, color: "var(--srijau-wine)", lineHeight: 1.3 }}>{it.blurb}</div>
+      <div className="mt-3 flex items-center gap-1.5 text-sm" style={{ color: "var(--leaf)", fontWeight: 600 }}>
+        → {it.role} <ChevronDown size={14} style={{ transform: "rotate(-90deg)" }} />
+      </div>
+    </button>;
+
+
+  const ExpertMini = (e) => {
+    const role = trL(e.role, lang);
+    const field = trL(e.field, lang);
+    const hook = trL(e.hook, lang);
+    return (
+      <button onClick={() => onExpert(e)} className="card w-full text-left h-full flex flex-col overflow-hidden anim-card" style={{ padding: 0 }}>
+        <div className="relative px-5 pt-5 pb-4 flex items-center gap-3.5" style={{ background: e.bg }}>
+          <div className="grain" style={{ position: "absolute", inset: 0 }} />
+          <div className="relative" style={{ width: 58, height: 58, borderRadius: 18, flexShrink: 0, background: "rgba(255,254,250,.16)", border: "1.5px solid rgba(255,254,250,.55)", display: "grid", placeItems: "center" }}>
+            <span className="serif-accent" style={{ color: "var(--ivory)", fontSize: 30, lineHeight: 1 }}>{e.initials}</span>
+          </div>
+          <div className="relative" style={{ minWidth: 0 }}>
+            <div className="text-[10px] uppercase tracking-wider flex items-center gap-1" style={{ color: "rgba(255,254,250,.82)", fontWeight: 700 }}>
+              <Sparkles size={11} /> {L("Expert Share", "Expert Share")}
+            </div>
+            <div className="font-display" style={{ fontSize: 20, color: "var(--ivory)", lineHeight: 1.15 }}>{e.name}</div>
+            <div className="text-[12.5px]" style={{ color: "rgba(255,254,250,.88)", lineHeight: 1.3 }}>{role} · {e.org}</div>
+          </div>
+        </div>
+        <div className="px-5 pt-4 pb-5 flex flex-col flex-1">
+          <span className="pill pill-leaf" style={{ fontSize: 10, alignSelf: "flex-start" }}><StoryIcon name={e.icon} size={12} color="var(--srijau-forest)" /> {field}</span>
+          <div className="serif-accent mt-2.5" style={{ fontSize: 19, lineHeight: 1.32, color: "var(--srijau-wine)", textWrap: "pretty", flex: 1 }}>“{hook}”</div>
+          <div className="mt-3 flex items-center gap-1.5 text-sm" style={{ color: "var(--leaf)", fontWeight: 600 }}>
+            {L("Baca wawancara", "Read the interview")} <ChevronDown size={14} style={{ transform: "rotate(-90deg)" }} />
+          </div>
+        </div>
+      </button>);
+
+  };
 
   return (
-    <div ref={rootRef} className="scroll-area" style={{ height: "100%", background: "var(--cream)", position: "relative" }}>
+    <>
+    <div ref={rootRef} className="scroll-area landing-scroll" style={{ height: "100%", background: "var(--cream)", position: "relative" }}>
+      {/* Touchpoint C — exit-intent banner (desktop only, once per session) */}
+      <ExitIntent onOpen={onOpenFullSurvey} />
       {/* ============ STICKY HEADER ============ */}
       <header className="sticky top-0 z-50" style={{
-        background: solid ? "rgba(250,246,240,.88)" : "transparent",
-        backdropFilter: solid ? "blur(16px) saturate(150%)" : "none",
-        borderBottom: solid ? "1px solid var(--mist)" : "1px solid transparent",
-        transition: "background .3s ease, border-color .3s ease",
-      }}>
+          background: solid ? "rgba(250,246,240,.88)" : "transparent",
+          backdropFilter: solid ? "blur(16px) saturate(150%)" : "none",
+          borderBottom: solid ? "1px solid var(--mist)" : "1px solid transparent",
+          transition: "background .3s ease, border-color .3s ease"
+        }}>
         <div className="mx-auto flex items-center justify-between px-5 py-3" style={{ maxWidth: 1180 }}>
           <button onClick={() => goTo("hero")} className="flex items-center gap-2">
             <div style={{ width: 30, height: 30, borderRadius: 9, background: "var(--gradient-srijau)", display: "grid", placeItems: "center" }}>
@@ -117,26 +171,26 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
             <span className="font-display" style={{ fontSize: 19, color: "var(--forest)" }}>Srijau</span>
           </button>
           <nav className="hidden md:flex items-center gap-6">
-            {navItems.map(n => (
+            {navItems.map((n) =>
               <button key={n.id} onClick={() => goTo(n.id)} className="text-sm" style={{ color: "var(--ink)", fontWeight: 500 }}>{n.label}</button>
-            ))}
+              )}
           </nav>
           <div className="hidden md:flex items-center gap-3">
             <button onClick={onMasuk} className="text-sm" style={{ color: "var(--forest)", fontWeight: 600 }}>{L("Masuk", "Sign in")}</button>
             <button onClick={onDiagnostic} className="btn btn-gold" style={{ padding: "9px 16px", fontSize: 14 }}>{L("Mulai gratis", "Start free")}</button>
           </div>
-          <button onClick={() => setMenuOpen(m => !m)} className="md:hidden p-1" style={{ color: "var(--forest)" }}>
+          <button onClick={() => setMenuOpen((m) => !m)} className="md:hidden p-1" style={{ color: "var(--forest)" }}>
             {menuOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
         </div>
-        {menuOpen && (
+        {menuOpen &&
           <div className="md:hidden px-5 pb-4 flex flex-col gap-1 anim-fade-up" style={{ background: "rgba(250,246,240,.97)", backdropFilter: "blur(12px)" }}>
-            {navItems.map(n => (
-              <button key={n.id} onClick={() => goTo(n.id)} className="text-left py-2.5 text-sm" style={{ color: "var(--ink)", fontWeight: 600, borderBottom: "1px solid var(--mist)" }}>{n.label}</button>
-            ))}
+            {navItems.map((n) =>
+            <button key={n.id} onClick={() => goTo(n.id)} className="text-left py-2.5 text-sm" style={{ color: "var(--ink)", fontWeight: 600, borderBottom: "1px solid var(--mist)" }}>{n.label}</button>
+            )}
             <button onClick={onDiagnostic} className="btn btn-gold mt-3">{L("Mulai gratis", "Start free")}</button>
           </div>
-        )}
+          }
       </header>
 
       {/* ============ S1 HERO ============ */}
@@ -157,7 +211,7 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
             </p>
             <div className="mt-7 flex flex-col sm:flex-row gap-3">
               <button onClick={onDiagnostic} className="btn btn-gold" style={{ fontSize: 16 }}>{PRIMARY} <ArrowRight size={18} strokeWidth={2.4} /></button>
-              <button onClick={() => goTo("cerita")} className="btn btn-leaf">{L("Lihat 4 cerita perempuan", "See 4 women's stories")}</button>
+              <button onClick={() => goTo("cerita")} className="btn btn-leaf">{L("Cerita 4 Perempuan", "4 Women's Stories")}</button>
             </div>
             <div className="mt-3 text-[13px]" style={{ color: "var(--sage)" }}>
               {L("Tanpa kartu kredit. Tanpa pendaftaran. Hanya jujur tentang dirimu.", "No credit card. No sign-up. Just honesty about yourself.")}
@@ -173,12 +227,20 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
 
       {/* ============ S2 TRUST STRIP ============ */}
       <section style={{ background: "var(--ivory)", borderTop: "1px solid var(--mist)", borderBottom: "1px solid var(--mist)" }}>
-        <div className="mx-auto px-5 py-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-2" style={{ maxWidth: 1180 }}>
+        <div className="mx-auto px-5 pt-4 pb-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2" style={{ maxWidth: 1180 }}>
           <span className="text-sm" style={{ color: "var(--ink)", fontWeight: 600 }}>{L("Dipercaya 12.000+ perempuan", "Trusted by 12,000+ women")}</span>
           <span style={{ width: 1, height: 16, background: "var(--mist-light)" }} className="hidden sm:block" />
-          {["SuryaNusantara", "EBT Lab", "IESR", "GGGI Indonesia"].map(p => (
+          {["SuryaNusantara", "EBT Lab", "IESR", "Bappenas"].map((p) =>
             <span key={p} className="font-display" style={{ fontSize: 15, color: "var(--forest)", opacity: .75 }}>{p}</span>
-          ))}
+            )}
+        </div>
+        <div className="mx-auto px-5 pb-3 text-center" style={{ maxWidth: 1180 }}>
+          <span className="text-[12.5px]" style={{ color: "var(--sage)" }}>
+            {L("Sistem pengukuran dampak kami terbuka. ", "Our impact-measurement system is open. ")}
+            <button onClick={() => goTo("dampak")} style={{ color: "var(--srijau-wine)", fontWeight: 600 }}>
+              {L("Cara kami mengukur", "How we measure")} →
+            </button>
+          </span>
         </div>
       </section>
 
@@ -194,8 +256,8 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
           {[
             { v: "1,8 jt", l: L("pekerjaan hijau ditargetkan 2030", "green jobs targeted by 2030"), src: "BAPPENAS" },
             { v: "2,6%", l: L("pekerja Indonesia di sektor hijau saat ini", "of Indonesian workers in green sectors today"), src: "ILO" },
-            { v: "~52%", l: L("partisipasi kerja perempuan — stagnan 20 tahun", "female labor participation — flat for 20 years"), src: "BPS" },
-          ].map((s, i) => (
+            { v: "~52%", l: L("partisipasi kerja perempuan — stagnan 20 tahun", "female labor participation — flat for 20 years"), src: "BPS" }].
+            map((s, i) =>
             <Reveal key={i} root={rootRef.current} delay={i * 80}>
               <div className="card p-5 h-full">
                 <div className="font-display" style={{ fontSize: 36, color: "var(--srijau-wine)", lineHeight: 1, letterSpacing: "-.02em" }}>{s.v}</div>
@@ -203,7 +265,7 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
                 <div className="mt-2 text-[11px] uppercase tracking-wider" style={{ color: "var(--sage)", fontWeight: 700 }}>{s.src}</div>
               </div>
             </Reveal>
-          ))}
+            )}
         </div>
         <Reveal root={rootRef.current}>
           <p className="mt-7 serif-accent" style={{ fontSize: 22, color: "var(--forest)", textWrap: "balance" }}>
@@ -223,7 +285,7 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
             </div>
           </Reveal>
           <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {caps.map((c, i) => (
+            {caps.map((c, i) =>
               <Reveal key={i} root={rootRef.current} delay={i * 70}>
                 <div className="card p-5 h-full">
                   <div style={{ width: 44, height: 44, borderRadius: 13, background: "rgba(123,45,63,.08)", color: "var(--srijau-wine)", display: "grid", placeItems: "center" }}>
@@ -233,10 +295,10 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
                   <div className="mt-1.5 text-sm" style={{ color: "var(--ink)", lineHeight: 1.45 }}>{c.d}</div>
                 </div>
               </Reveal>
-            ))}
+              )}
           </div>
           <div className="mt-10 text-center">
-            <button onClick={onDiagnostic} className="btn btn-gold" style={{ fontSize: 15.5 }}>{L("Mulai dari Langkah 1 — gratis", "Start at Step 1 — free")} <ArrowRight size={17} strokeWidth={2.4} /></button>
+            <button onClick={onDiagnostic} className="btn btn-gold" style={{ fontSize: 15.5 }}>{L("Saya Ingin Tahu", "I Want to Know")} <ArrowRight size={17} strokeWidth={2.4} /></button>
           </div>
         </div>
       </section>
@@ -249,25 +311,49 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
             <p className="mt-2" style={{ color: "var(--ink)", fontSize: 16 }}>{L("Setiap tahap hidup punya pintu masuknya sendiri.", "Every life stage has its own way in.")}</p>
           </div>
         </Reveal>
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {stories.map((it, i) => (
-            <Reveal key={i} root={rootRef.current} delay={i * 70}>
-              <button onClick={() => onStory(it.s)} className="card w-full text-left p-5 h-full flex flex-col anim-card" style={{ position: "relative", overflow: "hidden" }}>
-                <div className="flex items-center justify-between">
-                  <span style={{ fontSize: 28 }}>{it.emoji}</span>
-                  <span className="pill pill-gold" style={{ fontSize: 10 }}>{L("Tier", "Tier")} {lang === "en" ? it.enTier : it.tier}</span>
-                </div>
-                <div className="font-display mt-3" style={{ fontSize: 19, color: "var(--forest)" }}>{it.s.name}, {it.s.age} — {it.s.city}</div>
-                <div className="serif-accent mt-1.5" style={{ fontSize: 18, color: "var(--srijau-wine)", lineHeight: 1.3 }}>{it.blurb}</div>
-                <div className="mt-3 flex items-center gap-1.5 text-sm" style={{ color: "var(--leaf)", fontWeight: 600 }}>
-                  → {it.role} <ChevronDown size={14} style={{ transform: "rotate(-90deg)" }} />
-                </div>
-              </button>
-            </Reveal>
-          ))}
-        </div>
+        {isMobile ?
+          <div className="mt-8 snap-x" style={{ marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }}>
+            {stories.map((it, i) =>
+            <div key={i} style={{ width: 290 }}>{StoryMini(it)}</div>
+            )}
+          </div> :
+
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {stories.map((it, i) =>
+            <Reveal key={i} root={rootRef.current} delay={i * 70} className="h-full">{StoryMini(it)}</Reveal>
+            )}
+          </div>
+          }
         <div className="mt-10 text-center">
           <button onClick={onDiagnostic} className="btn btn-gold" style={{ fontSize: 15.5 }}>{L("Mulai jalanmu sendiri — gratis 90 detik", "Start your own path — free, 90 seconds")} <ArrowRight size={17} strokeWidth={2.4} /></button>
+        </div>
+      </section>
+
+      {/* ============ S5b EXPERT SHARE ============ */}
+      <section id="pakar" style={{ background: "var(--ivory)", borderTop: "1px solid var(--mist)" }}>
+        <div className="mx-auto px-5 py-16 md:py-24" style={{ maxWidth: 1100 }}>
+          <Reveal root={rootRef.current}>
+            <div className="text-center">
+              <div className="eyebrow" style={{ color: "var(--srijau-wine)", fontSize: 12, fontWeight: 700, letterSpacing: ".18em", textTransform: "uppercase" }}>{L("Expert Share", "Expert Share")}</div>
+              <h2 className="font-display mt-2" style={{ fontSize: "clamp(26px,3.5vw,38px)", color: "var(--forest)", letterSpacing: "-.02em", textWrap: "balance" }}>
+                {L("Belajar langsung dari ", "Learn directly from ")}<em style={{ color: "var(--srijau-wine)" }}>{L("pemimpin perempuan hijau.", "women leading the green economy.")}</em>
+              </h2>
+              <p className="mt-2" style={{ color: "var(--ink)", fontSize: 16 }}>{L("Wawancara praktisi — pelajaran nyata dari lapangan, bukan teori.", "Practitioner interviews — real lessons from the field, not theory.")}</p>
+            </div>
+          </Reveal>
+          {isMobile ?
+            <div className="mt-8 snap-x" style={{ marginLeft: -20, marginRight: -20, paddingLeft: 20, paddingRight: 20 }}>
+              {EXPERTS.map((e, i) =>
+              <div key={e.id} style={{ width: 300 }}>{ExpertMini(e)}</div>
+              )}
+            </div> :
+
+            <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {EXPERTS.map((e, i) =>
+              <Reveal key={e.id} root={rootRef.current} delay={i * 70} className="h-full">{ExpertMini(e)}</Reveal>
+              )}
+            </div>
+            }
         </div>
       </section>
 
@@ -284,42 +370,42 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
           {/* billing toggle */}
           <div className="mt-6 flex justify-center">
             <div style={{ display: "inline-grid", gridTemplateColumns: "1fr 1fr", padding: 4, background: "var(--ivory)", borderRadius: 999, border: "1px solid var(--mist)" }}>
-              {[{ k: false, l: L("Bulanan", "Monthly") }, { k: true, l: L("Tahunan · −15%", "Annual · −15%") }].map(o => (
+              {[{ k: false, l: L("Bulanan", "Monthly") }, { k: true, l: L("Tahunan · −15%", "Annual · −15%") }].map((o) =>
                 <button key={String(o.k)} onClick={() => setAnnual(o.k)} style={{
                   padding: "9px 20px", borderRadius: 999, fontSize: 13.5, fontWeight: 700,
                   background: annual === o.k ? "var(--srijau-wine)" : "transparent",
-                  color: annual === o.k ? "var(--ivory)" : "var(--sage)", transition: "all .2s ease",
+                  color: annual === o.k ? "var(--ivory)" : "var(--sage)", transition: "all .2s ease"
                 }}>{o.l}</button>
-              ))}
+                )}
             </div>
           </div>
 
           <div className="mt-9 grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
             {TIERS.map((tier, i) => {
-              const free = tier.id === "gratis";
-              const monthly = annual ? tier.annualPerMonth : tier.pricePerMonth;
-              const badge = free ? { t: L("Mulai di sini", "Start here"), c: "var(--srijau-forest)", solid: false }
-                : tier.popular ? { t: L("Paling dipilih", "Most chosen"), c: "var(--gold)", solid: true }
-                : tier.id === "profesional" ? { t: L("Garansi outcome", "Outcome guarantee"), c: "var(--srijau-wine)", solid: false }
-                : null;
-              return (
-                <Reveal key={tier.id} root={rootRef.current} delay={i * 60} className="h-full">
+                const free = tier.id === "gratis";
+                const monthly = annual ? tier.annualPerMonth : tier.pricePerMonth;
+                const badge = free ? { t: L("Mulai di sini", "Start here"), c: "var(--srijau-forest)", solid: false } :
+                tier.popular ? { t: L("Paling dipilih", "Most chosen"), c: "var(--gold)", solid: true } :
+                tier.id === "profesional" ? { t: L("Garansi outcome", "Outcome guarantee"), c: "var(--srijau-wine)", solid: false } :
+                { t: L("Langkah awal", "First step"), c: "var(--srijau-leaf)", solid: false };
+                return (
+                  <Reveal key={tier.id} root={rootRef.current} delay={i * 60} className="h-full">
                   <div className="card h-full flex flex-col p-5 relative" style={{
-                    borderColor: tier.popular ? "var(--gold)" : "var(--mist)",
-                    borderWidth: tier.popular ? 2 : 1,
-                    transform: tier.popular ? "scale(1.03)" : "none",
-                    boxShadow: tier.popular ? "var(--shadow-glow-wine)" : "var(--shadow-card)",
-                    zIndex: tier.popular ? 2 : 1,
-                  }}>
-                    {badge && (
+                      borderColor: tier.popular ? "var(--gold)" : "var(--mist)",
+                      borderWidth: tier.popular ? 2 : 1,
+                      transform: tier.popular ? "scale(1.03)" : "none",
+                      boxShadow: tier.popular ? "var(--shadow-glow-wine)" : "var(--shadow-card)",
+                      zIndex: tier.popular ? 2 : 1
+                    }}>
+                    {badge &&
                       <div className="self-start mb-2" style={{
                         padding: "4px 10px", borderRadius: 999, fontSize: 10, fontWeight: 700,
                         textTransform: "uppercase", letterSpacing: ".04em",
                         background: badge.solid ? badge.c : "transparent",
                         color: badge.solid ? "#3a2a10" : badge.c,
-                        border: badge.solid ? "none" : `1.5px solid ${badge.c}`,
+                        border: badge.solid ? "none" : `1.5px solid ${badge.c}`
                       }}>{badge.t}</div>
-                    )}
+                      }
                     <div className="font-display" style={{ fontSize: 20, color: "var(--forest)" }}>{lang === "en" ? tier.en : tier.name}</div>
                     <div className="serif-accent" style={{ fontSize: 16, color: "var(--srijau-wine)" }}>{lang === "en" ? tier.enBlurb : tier.blurb}</div>
                     <div className="mt-3 flex items-baseline gap-1">
@@ -329,24 +415,24 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
                       {!free && <span style={{ fontSize: 12, color: "var(--sage)", fontWeight: 600 }}>/{L("bln", "mo")}</span>}
                     </div>
                     <div className="mt-3 flex flex-col gap-1.5 flex-1">
-                      {tier.perks.slice(0, 4).map((p, j) => (
+                      {tier.perks.slice(0, 4).map((p, j) =>
                         <div key={j} className="flex items-start gap-2 text-[13px]" style={{ color: "var(--ink)" }}>
                           <Check size={13} color="var(--srijau-forest)" strokeWidth={3} style={{ marginTop: 3, flexShrink: 0 }} />
                           {trL(p, lang)}
                         </div>
-                      ))}
+                        )}
                     </div>
                     <button
-                      onClick={() => free ? onDiagnostic() : onChooseTier(tier.id)}
-                      className={`btn mt-4 ${tier.popular ? "btn-gold" : "btn-leaf"}`}
-                      style={tier.popular ? {} : { borderColor: tier.id === "profesional" ? "var(--srijau-wine)" : "var(--srijau-forest)", color: tier.id === "profesional" ? "var(--srijau-wine)" : "var(--srijau-forest)" }}
-                    >
+                        onClick={() => free ? onDiagnostic() : onChooseTier(tier.id)}
+                        className={`btn mt-4 ${tier.popular ? "btn-gold" : "btn-leaf"}`}
+                        style={tier.popular ? {} : { borderColor: tier.id === "profesional" ? "var(--srijau-wine)" : "var(--srijau-forest)", color: tier.id === "profesional" ? "var(--srijau-wine)" : "var(--srijau-forest)" }}>
+                        
                       {free ? L("Mulai gratis", "Start free") : `${L("Pilih", "Choose")} ${lang === "en" ? tier.en : tier.name}`}
                     </button>
                   </div>
-                </Reveal>
-              );
-            })}
+                </Reveal>);
+
+              })}
           </div>
           <p className="mt-6 text-center text-[13px]" style={{ color: "var(--sage)", maxWidth: 560, margin: "24px auto 0" }}>
             {L("Pembatalan satu klik. Tanpa kontrak. Kamu tetap punya akses penuh ke diagnostik dan Pathway Card meskipun tidak berlangganan.", "One-click cancellation. No contract. You keep full access to the diagnostic and Pathway Card even without a subscription.")}
@@ -354,47 +440,52 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
         </div>
       </section>
 
-      {/* ============ S7 TRUST DEEP + TESTIMONIALS ============ */}
+      {/* ============ S7 ★ BAGAIMANA KAMI MENGUKUR DAMPAK ★ ============ */}
+      <ImpactSection
+          lang={lang}
+          Reveal={Reveal}
+          rootRef={rootRef.current}
+          onOpenToC={() => setTocOpen(true)}
+          onOpenMethod={() => setMethodOpen(true)} />
+        
+
+      {/* ============ S8 CERITA & BUKTI (empty state) ============ */}
       <section className="mx-auto px-5 py-16 md:py-24" style={{ maxWidth: 1100 }}>
         <Reveal root={rootRef.current}>
-          <h2 className="font-display text-center" style={{ fontSize: "clamp(26px,3.5vw,38px)", color: "var(--forest)", letterSpacing: "-.02em" }}>
-            {L("Bukan klik. ", "Not clicks. ")}<em style={{ color: "var(--srijau-wine)" }}>{L("Outcome nyata.", "Real outcomes.")}</em>
-          </h2>
+          <div className="text-center mx-auto" style={{ maxWidth: 640 }}>
+            <h2 className="font-display" style={{ fontSize: "clamp(26px,3.5vw,38px)", color: "var(--forest)", letterSpacing: "-.02em" }}>
+              {L("Cerita yang ", "Stories ")}<em style={{ color: "var(--srijau-wine)" }}>{L("akan datang.", "yet to come.")}</em>
+            </h2>
+            <p className="mt-3" style={{ color: "var(--ink)", fontSize: 16, lineHeight: 1.55 }}>
+              {L("Cohort pertama dimulai Desember 2026. Cerita dan suara mereka akan kami muat di sini — apa adanya.",
+                "The first cohort begins December 2026. Their stories and voices will live here — exactly as they are.")}
+            </p>
+          </div>
         </Reveal>
-        <div className="mt-9 grid sm:grid-cols-3 gap-4">
-          {[
-            { v: "1.500", l: L("perempuan menuju outcome (target Y1)", "women toward an outcome (Y1 target)") },
-            { v: "168", l: L("outcome terverifikasi (saat ini)", "verified outcomes (current)") },
-            { v: "84%", l: L("menyelesaikan jalur pertama mereka", "complete their first path") },
-          ].map((s, i) => (
-            <Reveal key={i} root={rootRef.current} delay={i * 70}>
-              <div className="card p-5 text-center">
-                <div className="font-display" style={{ fontSize: 38, color: "var(--srijau-wine)", lineHeight: 1, letterSpacing: "-.02em" }}>{s.v}</div>
-                <div className="mt-2 text-sm" style={{ color: "var(--ink)" }}>{s.l}</div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
-        <div className="mt-6 grid md:grid-cols-3 gap-4">
-          {testimonials.map((tm, i) => (
-            <Reveal key={i} root={rootRef.current} delay={i * 70}>
-              <div className="card p-5 h-full flex flex-col">
-                <div className="serif-accent" style={{ fontSize: 19, color: "var(--forest)", lineHeight: 1.35, flex: 1 }}>{tm.q}</div>
-                <div className="mt-4">
-                  <div className="text-sm" style={{ color: "var(--forest)", fontWeight: 700 }}>{tm.who}</div>
-                  <div className="text-xs mt-0.5 flex items-center gap-1.5" style={{ color: "var(--srijau-forest)" }}>
-                    {tm.tier} · <span className="flex items-center gap-1"><ShieldCheck size={12} /> {L("Terverifikasi", "Verified")}</span>
-                  </div>
+        <div className="mt-9 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          {[0, 1, 2].map((i) =>
+            <Reveal key={i} root={rootRef.current} delay={i * 80}>
+              <div className="card p-5 h-full flex flex-col items-center text-center" style={{ borderStyle: "dashed", background: "rgba(241,234,224,.5)" }}>
+                <div style={{ width: 56, height: 56, borderRadius: 999, background: "rgba(154,147,135,.14)", display: "grid", placeItems: "center" }}>
+                  <UserRound size={26} color="var(--sage)" strokeWidth={1.6} />
+                </div>
+                <div className="serif-accent mt-4" style={{ fontSize: 17, color: "var(--sage)", lineHeight: 1.35 }}>
+                  {L("Cerita akan tersedia setelah +12 minggu", "A story will appear after +12 weeks")}
                 </div>
               </div>
             </Reveal>
-          ))}
+            )}
         </div>
-        {/* partner logos */}
+        <div className="mt-7 text-center">
+          <button onClick={onDiagnostic} className="text-sm" style={{ color: "var(--srijau-wine)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}>
+            {L("Mau jadi cerita pertama? Daftar sekarang", "Want to be the first story? Start now")} <ArrowRight size={15} />
+          </button>
+        </div>
+        {/* partner logos retained */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-x-7 gap-y-3">
-          {partners.map(p => (
+          {partners.map((p) =>
             <span key={p} className="font-display" style={{ fontSize: 16, color: "var(--forest)", opacity: .6 }}>{p}</span>
-          ))}
+            )}
         </div>
       </section>
 
@@ -406,19 +497,19 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
           </Reveal>
           <div className="mt-8 flex flex-col gap-2.5">
             {faqs.map((f, i) => {
-              const open = openFaq === i;
-              return (
-                <div key={i} className="card overflow-hidden" style={{ padding: 0 }}>
+                const open = openFaq === i;
+                return (
+                  <div key={i} className="card overflow-hidden" style={{ padding: 0 }}>
                   <button onClick={() => setOpenFaq(open ? -1 : i)} className="w-full flex items-center justify-between gap-3 text-left p-4">
                     <span className="font-display" style={{ fontSize: 16, color: "var(--forest)", lineHeight: 1.3 }}>{f.q}</span>
                     <ChevronDown size={18} color="var(--srijau-wine)" style={{ flexShrink: 0, transform: open ? "rotate(180deg)" : "none", transition: "transform .25s ease" }} />
                   </button>
-                  {open && (
+                  {open &&
                     <div className="px-4 pb-4 anim-fade-up" style={{ fontSize: 14.5, lineHeight: 1.55, color: "var(--ink)" }}>{f.a}</div>
-                  )}
-                </div>
-              );
-            })}
+                    }
+                </div>);
+
+              })}
           </div>
         </div>
       </section>
@@ -432,10 +523,10 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
           </h2>
           <p className="mt-4" style={{ color: "rgba(255,254,250,.85)", fontSize: 17 }}>{L("Gratis. 90 detik. Tanpa login. Tanpa risiko.", "Free. 90 seconds. No login. No risk.")}</p>
           <button onClick={onDiagnostic} className="btn mt-7" style={{ background: "var(--ivory)", color: "var(--srijau-wine)", fontSize: 16.5, fontWeight: 700, padding: "16px 28px" }}>
-            {L("Mulai diagnostik gratis", "Start the free diagnostic")} <ArrowRight size={18} strokeWidth={2.4} />
+            {L("Cari Tahu", "Find out")} <ArrowRight size={18} strokeWidth={2.4} />
           </button>
           <div className="mt-4 flex items-center justify-center gap-4 text-[13px]" style={{ color: "rgba(255,254,250,.7)" }}>
-            <span className="flex items-center gap-1.5"><Phone size={13} /> +62 811-2026</span>
+            <span className="flex items-center gap-1.5"><Phone size={13} /> +62 811-664-6615</span>
             <span className="flex items-center gap-1.5"><MessageCircle size={13} /> {L("Bantuan WhatsApp", "WhatsApp help")}</span>
           </div>
         </div>
@@ -444,31 +535,41 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
       {/* ============ S10 FOOTER ============ */}
       <footer style={{ background: "var(--charcoal)" }}>
         <div className="mx-auto px-5 py-12" style={{ maxWidth: 1100 }}>
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
+          <div className="grid md:grid-cols-5 gap-8">
+            <div className="md:col-span-2">
               <div className="flex items-center gap-2">
                 <div style={{ width: 28, height: 28, borderRadius: 8, background: "var(--gradient-srijau)", display: "grid", placeItems: "center" }}>
                   <span className="serif-accent" style={{ color: "var(--ivory)", fontSize: 16 }}>S</span>
                 </div>
                 <span className="font-display" style={{ fontSize: 18, color: "var(--ivory)" }}>Srijau</span>
               </div>
-              <div className="serif-accent mt-3" style={{ fontSize: 16, color: "var(--srijau-gold-soft)", lineHeight: 1.3 }}>{L("Karier hijau, dibangun perempuan.", "Green careers, built by women.")}</div>
+              <div className="serif-accent mt-3" style={{ fontSize: 16, color: "var(--srijau-gold-soft)", lineHeight: 1.3 }}>{L("Karier hijau, dibangun oleh perempuan Indonesia", "Green careers, built by Indonesian women")}</div>
+            </div>
+            <div>
+              <div className="text-[11px] uppercase tracking-wider mb-3" style={{ color: "var(--srijau-gold-soft)", fontWeight: 700 }}>{L("Dampak", "Impact")}</div>
+              <div className="flex flex-col gap-2 items-start">
+                <button onClick={() => setTocOpen(true)} className="text-sm text-left" style={{ color: "rgba(255,254,250,.7)" }}>{L("Jalan Perubahan Kami", "Our Pathway of Change")}</button>
+                <button onClick={() => setMethodOpen(true)} className="text-sm text-left" style={{ color: "rgba(255,254,250,.7)" }}>{L("Cara Kami Mengukur", "How We Measure")}</button>
+                <button onClick={() => setMethodOpen(true)} className="text-sm text-left" style={{ color: "rgba(255,254,250,.7)" }}>{L("Komitmen Transparansi", "Transparency Commitment")}</button>
+              </div>
             </div>
             {[
-              { h: L("Produk", "Product"), items: [L("Diagnostik", "Diagnostic"), L("Paket", "Plans"), "Mentor", L("Komunitas Alumni", "Alumni Community")] },
               { h: L("Perusahaan", "Company"), items: [L("Tentang", "About"), L("Misi", "Mission"), L("Mitra", "Partners"), L("Kontak", "Contact")] },
-              { h: "Legal", items: [L("Privasi (UU PDP)", "Privacy (PDP Law)"), L("Syarat", "Terms"), L("Keamanan", "Security")] },
-            ].map((col, i) => (
+              { h: "Legal", items: [L("Privasi (UU PDP)", "Privacy (PDP Law)"), L("Syarat", "Terms"), L("Keamanan", "Security")] }].
+              map((col, i) =>
               <div key={i}>
                 <div className="text-[11px] uppercase tracking-wider mb-3" style={{ color: "var(--srijau-gold-soft)", fontWeight: 700 }}>{col.h}</div>
                 <div className="flex flex-col gap-2">
-                  {col.items.map(it => <span key={it} className="text-sm" style={{ color: "rgba(255,254,250,.7)" }}>{it}</span>)}
+                  {col.items.map((it) => <span key={it} className="text-sm" style={{ color: "rgba(255,254,250,.7)" }}>{it}</span>)}
                 </div>
               </div>
-            ))}
+              )}
           </div>
           <div className="mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4" style={{ borderTop: "1px solid rgba(255,254,250,.12)" }}>
-            <div className="text-[12px]" style={{ color: "rgba(255,254,250,.5)" }}>© 2026 Srijau · {L("Dibangun di Indonesia", "Built in Indonesia")}</div>
+            <div className="text-[12px]" style={{ color: "rgba(255,254,250,.5)" }}>© 2026 Srijau · {L("Dibangun di Indonesia dengan ❤️", "Built in Indonesia with ❤️")}</div>
+            <button onClick={onOpenFullSurvey} className="text-[12px]" style={{ color: "var(--srijau-gold-soft)", fontWeight: 600 }}>
+              {L("Bagikan masukan untuk Srijau", "Share feedback for Srijau")} →
+            </button>
             <div className="flex items-center gap-4" style={{ color: "rgba(255,254,250,.7)" }}>
               <Instagram size={18} /><Youtube size={18} /><span className="text-sm font-semibold">in</span>
             </div>
@@ -478,45 +579,61 @@ function LandingPage({ onDiagnostic, onStory, onChooseTier, onEnterHome, onMasuk
 
       {/* ============ STICKY BOTTOM CTA (mobile) ============ */}
       <div className="md:hidden" style={{
-        position: "sticky", bottom: 0, zIndex: 40,
-        background: "rgba(250,246,240,.95)", backdropFilter: "blur(14px)",
-        borderTop: "1px solid var(--mist)", boxShadow: "0 -6px 20px rgba(26,22,18,.08)",
-        padding: "10px 16px calc(10px + env(safe-area-inset-bottom))",
-        display: showBottom ? "flex" : "none", alignItems: "center", justifyContent: "space-between", gap: 12,
-      }}>
+          position: "sticky", bottom: 0, zIndex: 40,
+          background: "rgba(250,246,240,.95)", backdropFilter: "blur(14px)",
+          borderTop: "1px solid var(--mist)", boxShadow: "0 -6px 20px rgba(26,22,18,.08)",
+          padding: "10px 16px calc(10px + env(safe-area-inset-bottom))",
+          display: showBottom ? "flex" : "none", alignItems: "center", justifyContent: "space-between", gap: 12
+        }}>
         <div className="text-[12px]" style={{ color: "var(--ink)", fontWeight: 600, lineHeight: 1.2 }}>
           {L("Gratis · 90 detik · tanpa login", "Free · 90 sec · no login")}
         </div>
         <button onClick={onDiagnostic} className="btn btn-gold" style={{ padding: "11px 18px", fontSize: 14, flexShrink: 0 }}>{L("Cek kariermu", "Check yours")}</button>
       </div>
     </div>
-  );
+
+    {/* ============ N17 / N19 deep-dive overlays (siblings, so print can isolate them) ============ */}
+    {tocOpen &&
+      <TheoryOfChangeScreen
+        onClose={() => setTocOpen(false)}
+        onOpenMethod={() => {setTocOpen(false);setMethodOpen(true);}} />
+
+      }
+    {methodOpen &&
+      <MethodologyScreen onClose={() => setMethodOpen(false)} />
+      }
+    </>);
+
 }
 
-// Hero phone-preview: a stylized Pathway Card with a match ring.
+// Hero visual: the Srijau brand mark on a warm brand-mesh card with the tagline.
 function HeroPathwayPreview({ L }) {
-  const { Check, Users } = LucideReact;
   return (
-    <div style={{
-      width: 290, borderRadius: 28, background: "var(--ivory)", padding: 22,
-      boxShadow: "0 30px 70px -20px rgba(26,22,18,.35), 0 0 0 8px rgba(123,45,63,.06)",
-      border: "1px solid var(--mist)",
-    }}>
-      <div className="text-[10px] uppercase tracking-wider text-center" style={{ color: "var(--srijau-wine)", fontWeight: 700 }}>Srijau Pathway</div>
-      <div className="flex justify-center mt-3">
-        <div className="match-ring" style={{ "--p": 87, width: 116, height: 116 }}>
-          <div className="inner">
-            <div className="font-display" style={{ fontSize: 30, color: "var(--forest)", lineHeight: 1 }}>87<span style={{ fontSize: 15, color: "var(--srijau-wine)" }}>%</span></div>
-            <div className="text-[8px] uppercase tracking-wider" style={{ color: "var(--sage)", fontWeight: 700 }}>match</div>
-          </div>
+    <div style={{ position: "relative", width: 320, display: "flex", justifyContent: "center" }}>
+      {/* soft brand halo behind the card */}
+      <div style={{
+        position: "absolute", top: 24, left: "50%", transform: "translateX(-50%)",
+        width: 300, height: 300, borderRadius: "50%",
+        background: "var(--gradient-mesh)", filter: "blur(10px)", opacity: .95, zIndex: 0,
+      }} />
+      <div className="grain anim-fade-up" style={{
+        position: "relative", zIndex: 1, width: 300, borderRadius: 36,
+        background: "linear-gradient(160deg, rgba(255,254,250,.92) 0%, rgba(241,234,224,.7) 100%)",
+        border: "1px solid var(--mist)",
+        boxShadow: "0 30px 70px -20px rgba(26,22,18,.32), 0 0 0 8px rgba(123,45,63,.05)",
+        display: "flex", flexDirection: "column", alignItems: "center",
+        padding: "38px 30px 30px", overflow: "hidden",
+      }}>
+        <img src="assets/srijau-mark.png" alt="Srijau" style={{
+          width: 148, height: "auto", display: "block",
+          filter: "drop-shadow(0 10px 22px rgba(123,45,63,.18))",
+        }} />
+        <div className="serif-accent mt-6 text-center" style={{ fontSize: 25, color: "var(--srijau-wine)", lineHeight: 1.15 }}>
+          {L("Kemakmuran yang berakar", "Prosperity that takes root")}
         </div>
-      </div>
-      <div className="font-display text-center mt-3" style={{ fontSize: 18, color: "var(--forest)", lineHeight: 1.15 }}>{L("Koordinator Proyek Surya", "Solar Project Coordinator")}</div>
-      <div className="flex flex-wrap gap-1.5 justify-center mt-2">
-        {["Hiring now", "Entry-friendly", "Bandung"].map(b => <span key={b} className="pill pill-leaf" style={{ fontSize: 9, padding: "3px 8px" }}>{b}</span>)}
-      </div>
-      <div className="mt-3 flex items-center justify-center gap-1.5 text-[11px]" style={{ color: "var(--srijau-wine)", fontWeight: 600 }}>
-        <Users size={12} /> {L("214 perempuan memulai jalur ini", "214 women started this path")}
+        <div className="text-center mt-2.5" style={{ fontSize: 13, color: "var(--forest)", fontWeight: 600, maxWidth: 230, lineHeight: 1.45 }}>
+          {L("Karier hijau, dibangun oleh perempuan Indonesia.", "Green careers, built by Indonesian women.")}
+        </div>
       </div>
     </div>
   );

@@ -6,7 +6,6 @@ function DesktopPanel({ onStart, onCompare }) {
   const { ArrowRight, Check, ShieldCheck, Sparkles } = LucideReact;
   const stats = [
     { v: "1.8jt", l: "Pekerjaan hijau 2030" },
-    { v: "168", l: "Outcome terverifikasi" },
     { v: "23", l: "Mitra" },
   ];
   const points = [
@@ -60,12 +59,15 @@ function DesktopPanel({ onStart, onCompare }) {
         </button>
       </div>
 
-      <div className="mt-8 flex items-center gap-6">
-        {stats.map((s) => (
-          <div key={s.l}>
-            <div className="font-display" style={{ fontSize: 28, color: "var(--srijau-wine)", lineHeight: 1, letterSpacing: "-.01em" }}>{s.v}</div>
-            <div className="text-[11px] mt-1 uppercase tracking-wider" style={{ color: "var(--sage)", fontWeight: 600, maxWidth: 90 }}>{t(s.l)}</div>
-          </div>
+      <div className="mt-8 flex items-stretch gap-8">
+        {stats.map((s, i) => (
+          <React.Fragment key={s.l}>
+            <div className="flex flex-col">
+              <div className="font-display" style={{ fontSize: 28, color: "var(--srijau-wine)", lineHeight: 1, letterSpacing: "-.01em" }}>{s.v}</div>
+              <div className="text-[11px] mt-1.5 uppercase tracking-wider" style={{ color: "var(--sage)", fontWeight: 600, maxWidth: 96, lineHeight: 1.35 }}>{t(s.l)}</div>
+            </div>
+            {i < stats.length - 1 && <div style={{ width: 1, alignSelf: "stretch", background: "var(--mist)" }} />}
+          </React.Fragment>
         ))}
       </div>
 
@@ -101,6 +103,51 @@ function App() {
   const [toast, setToast] = useState(null);
   const [funnelStage, setFunnelStage] = useState("awareness");
   const [oppSheet, setOppSheet] = useState(null);
+  const [expert, setExpert] = useState(null);
+
+  // ---- Litmus-test survey state ----
+  const [surveySheet, setSurveySheet] = useState(null); // { mode: 'pathway' | 'feedback' }
+  const [autoSurveyDone, setAutoSurveyDone] = useState(false); // auto post-Pathway prompt shown once/session
+  const [fullSurveyOpen, setFullSurveyOpen] = useState(false);
+  const [surveyDashOpen, setSurveyDashOpen] = useState(false);
+
+  // Touchpoint A — auto-open the quick sheet 3s after the Pathway Card first
+  // appears, once per session. Never during diagnostic/checkout (the Pathway
+  // screen is neither).
+  useEffect(() => {
+    if (!pathwayOpen || !pathway || autoSurveyDone) return;
+    const id = setTimeout(() => setSurveySheet(prev => prev || { mode: "pathway" }), 3000);
+    return () => clearTimeout(id);
+  }, [pathwayOpen, pathway, autoSurveyDone]);
+
+  function closeSurveySheet() { setSurveySheet(null); setAutoSurveyDone(true); }
+  function submitSurveySheet(vals) {
+    const isPathway = (surveySheet && surveySheet.mode) === "pathway";
+    const persona = PERSONAS.find(p => p.id === personaId);
+    kirimSurvei({
+      type: "cepat",
+      titik_survei: isPathway ? "post_pathway" : "floating",
+      tier_user: profile.tierId || "gratis",
+      kesan_emoji_1_5: vals && vals.emoji != null ? vals.emoji + 1 : null,
+      satu_hal_yang_kurang: (vals && vals.openText) || "",
+      pathway_shown: (pathway && pathway.title) || "",
+      persona_inferred: (persona && persona.name) || "",
+    });
+    setSurveySheet(null);
+    setAutoSurveyDone(true);
+    setToast({
+      message: isPathway
+        ? (lang === "en"
+            ? "thank you! Raffle winners are announced via WhatsApp within 7 business days."
+            : "terima kasih! Pemenang undian diumumkan via WhatsApp dalam 7 hari kerja.")
+        : (lang === "en"
+            ? "thank you for the feedback! The Srijau team reads each one."
+            : "terima kasih masukanmu! Tim Srijau membaca satu per satu."),
+      ctaLabel: "OK",
+      onAct: () => setToast(null),
+    });
+  }
+  function openFullSurvey() { setSurveySheet(null); setAutoSurveyDone(true); setFullSurveyOpen(true); }
 
   // Profile state
   const [profile, setProfile] = useState(PROFILE_DEFAULT);
@@ -137,6 +184,7 @@ function App() {
 
   // ---- Action handlers ----
   function openStory(s) { setStory(s); moveToStage("engagement"); }
+  function openExpert(e) { setExpert(e); moveToStage("engagement"); }
   function startDiagnostic() { setDiagOpen(true); moveToStage("consideration"); }
   function completeDiagnostic(answers) {
     const p = pickPathway(answers);
@@ -282,10 +330,21 @@ function App() {
         />
       );
     }
+    if (expert) {
+      return (
+        <ExpertScreen
+          expert={expert}
+          onBack={() => setExpert(null)}
+          onStartDiagnostic={() => { setExpert(null); startDiagnostic(); }}
+          onOpenExpert={(e) => setExpert(e)}
+        />
+      );
+    }
     if (tab === "home") {
       return (
         <HomeScreen
           onOpenStory={openStory}
+          onOpenExpert={openExpert}
           onStartDiagnostic={startDiagnostic}
           onOpenImpact={() => setImpactOpen(true)}
           onOpenCompare={() => setCompareOpen(true)}
@@ -329,6 +388,8 @@ function App() {
           onChangePlan={() => setSubOpen(true)}
           onCancelSub={() => setCancelOpen(true)}
           onReferral={() => setReferralOpen(true)}
+          onSurveyDash={() => setSurveyDashOpen(true)}
+          onOpenImpact={() => setImpactOpen(true)}
           onAlumni={() => {
             if (tierHasCap(profile.tierId, "alumni")) setAlumniOpen(true);
             else gate("alumni", lang === "en" ? "Alumni Circle" : "Alumni Circle");
@@ -348,7 +409,10 @@ function App() {
     return null;
   }
 
-  const hideTabBar = diagOpen || pathwayOpen || impactOpen || opsOpen || subOpen || compareOpen || resultsOpen || assistantOpen || cvOpen || interviewOpen || mentorOpen || !!sessionRoom || alumniOpen || !!matchSheet || !!story || !!oppSheet;
+  const hideTabBar = diagOpen || pathwayOpen || impactOpen || opsOpen || subOpen || compareOpen || resultsOpen || assistantOpen || cvOpen || interviewOpen || mentorOpen || !!sessionRoom || alumniOpen || !!matchSheet || !!story || !!expert || !!oppSheet;
+  // Floating feedback button: visible on the main navigable screens only —
+  // never during the diagnostic, login, or checkout (sacred), nor over a sheet.
+  const showFloating = !hideTabBar && !payment && !loginOpen && !surveySheet && !fullSurveyOpen && !surveyDashOpen;
 
   return (
     <LangContext.Provider value={lang}>
@@ -357,9 +421,11 @@ function App() {
           <LandingPage
             onDiagnostic={() => { setEntered(true); setTab("home"); startDiagnostic(); }}
             onStory={(s) => { setEntered(true); setStory(s); }}
+            onExpert={(e) => { setEntered(true); setExpert(e); }}
             onChooseTier={(id) => { setEntered(true); onChooseTier(id); }}
             onEnterHome={() => { setEntered(true); setTab("home"); }}
             onMasuk={() => { setEntered(true); setTab("home"); }}
+            onOpenFullSurvey={() => setFullSurveyOpen(true)}
           />
         </div>
       )}
@@ -590,9 +656,47 @@ function App() {
                 onClose={() => setToast(null)}
               />
             )}
+
+            {/* Touchpoint B — floating feedback button (non-sacred screens) */}
+            {showFloating && (
+              <FloatingFeedback
+                bottom={tab === "home" ? 150 : 92}
+                onClick={() => setFullSurveyOpen(true)}
+              />
+            )}
+
+            {/* Touchpoint A & B — quick survey sheet */}
+            {surveySheet && (
+              <SurveySheet
+                mode={surveySheet.mode}
+                onClose={closeSurveySheet}
+                onSubmit={submitSurveySheet}
+                onOpenFull={openFullSurvey}
+              />
+            )}
           </div>
         </div>
       </div>
+      )}
+
+      {/* N15 — full survey page (reachable from app & landing) */}
+      {fullSurveyOpen && (
+        <div className="survey-overlay">
+          <div className="survey-card">
+            <FullSurveyScreen
+              onClose={() => setFullSurveyOpen(false)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* N16 — survey results dashboard (from Account) */}
+      {surveyDashOpen && (
+        <div className="survey-overlay">
+          <div className="survey-card">
+            <SurveyResultsDashboard onClose={() => setSurveyDashOpen(false)} />
+          </div>
+        </div>
       )}
 
         <TweaksPanel title="Tweaks">
@@ -630,6 +734,26 @@ function App() {
             onChange={(v) => setTweak('autoNudge', v)}
           />
 
+          <TweakSection label="Survei (litmus test)" />
+          <TweakButton
+            label="Sheet cepat"
+            onClick={() => { setEntered(true); setSurveySheet({ mode: "feedback" }); }}
+          >
+            Buka sheet survei
+          </TweakButton>
+          <TweakButton
+            label="Survei lengkap"
+            onClick={() => setFullSurveyOpen(true)}
+          >
+            Buka halaman survei (N15)
+          </TweakButton>
+          <TweakButton
+            label="Dashboard hasil"
+            onClick={() => setSurveyDashOpen(true)}
+          >
+            Buka dashboard (N16)
+          </TweakButton>
+
           <TweakSection label="Debug" />
           <TweakButton
             label="Reset prototype"
@@ -639,12 +763,13 @@ function App() {
               setSavedPathway(null); setProgress(0); setOutcomeAsked(false);
               setImpactOpen(false); setToast(null); setFunnelStage("awareness");
               setOpsOpen(false);
-              setOppSheet(null); setEditOpen(false); setSubOpen(false); setCancelOpen(false);
+              setOppSheet(null); setExpert(null); setEditOpen(false); setSubOpen(false); setCancelOpen(false);
               setCompareOpen(false); setPaywall(null); setPersonaId("dewi");
               setMatchSheet(null); setResultsOpen(false); setCertOpen(false);
               setAssistantOpen(false); setCvOpen(false); setInterviewOpen(false);
               setMentorOpen(false); setSessionRoom(null); setReferralOpen(false);
               setAlumniOpen(false); setPayment(null);
+              setSurveySheet(null); setAutoSurveyDone(false); setFullSurveyOpen(false); setSurveyDashOpen(false);
               setProfile(PROFILE_DEFAULT);
               setEntered(false);
             }}
