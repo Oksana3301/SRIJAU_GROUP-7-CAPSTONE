@@ -12,7 +12,7 @@ function _renderLucideChild(child, i) {
   return React.createElement(
     tag,
     { key: i, ...attrs },
-    ...((kids || []).map(_renderLucideChild))
+    ...(kids || []).map(_renderLucideChild)
   );
 }
 function _makeLucideComponent(name) {
@@ -44,9 +44,9 @@ function _makeLucideComponent(name) {
         strokeWidth,
         strokeLinecap: "round",
         strokeLinejoin: "round",
-        style, ...rest,
+        style, ...rest
       },
-      ...(children.map(_renderLucideChild))
+      ...children.map(_renderLucideChild)
     );
   };
 }
@@ -60,21 +60,25 @@ window.LucideReact = LucideReact;
 
 // ---- i18n helpers --------------------------------------------------------
 const LangContext = React.createContext("id");
-function useLang() { return React.useContext(LangContext); }
+// HomeContext carries the app's “go to Beranda” handler so every Header-based
+// screen gets a one-tap home button automatically (no prop threading).
+const HomeContext = React.createContext(null);
+window.HomeContext = HomeContext;
+function useLang() {return React.useContext(LangContext);}
 // useT() returns a translation function: t("Indonesian source") -> EN if lang === "en".
 function useT() {
   const lang = useLang();
   return (s) => {
     if (lang !== "en") return s;
     if (s == null) return s;
-    return (window.STRINGS_EN && window.STRINGS_EN[s]) || s;
+    return window.STRINGS_EN && window.STRINGS_EN[s] || s;
   };
 }
 // Translate an object {id, en}; falls back to id field.
 function trL(obj, lang) {
   if (!obj) return obj;
   if (typeof obj === "string") return obj;
-  return (lang === "en" && obj.en != null) ? obj.en : obj.id;
+  return lang === "en" && obj.en != null ? obj.en : obj.id;
 }
 // Resolve a localized story (uses STORIES_EN dict when lang is en).
 function useLocalizedStory(story) {
@@ -126,11 +130,26 @@ function useLocalizedPathway(pathway) {
     need: (en.need || []).map((n, i) => ({
       ...(pathway.need[i] || {}),
       label: n.label,
-      note: n.note != null ? n.note : pathway.need[i]?.note,
-    })),
+      note: n.note != null ? n.note : pathway.need[i]?.note
+    }))
   };
 }
 window.useLocalizedPathway = useLocalizedPathway;
+
+// Viewport helper — true below `bp`px. Used by the responsive landing page to
+// switch Stories / Expert Share between a swipe carousel (mobile) and a grid
+// (desktop). NOT used inside the phone frame, which is always a narrow column.
+function useIsMobile(bp = 640) {
+  const [m, setM] = React.useState(typeof window !== "undefined" ? window.innerWidth < bp : false);
+  React.useEffect(() => {
+    const f = () => setM(window.innerWidth < bp);
+    f();
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, [bp]);
+  return m;
+}
+window.useIsMobile = useIsMobile;
 
 const {
   ArrowRight, ArrowLeft, Check, ChevronRight, ChevronDown, X, Bell, Bookmark, BookmarkCheck,
@@ -138,7 +157,7 @@ const {
   Home, Briefcase, Compass, BarChart3, MapPin, Clock, GraduationCap,
   MessageCircle, Star, Heart, Share2, Trophy, Lock, Filter, Users, Send, Award,
   User, Settings, Globe, LogOut, CreditCard, Pencil, Crown, Receipt,
-  ShieldCheck, Calendar, Upload, Bot, Mic, Gift,
+  ShieldCheck, Calendar, Upload, Bot, Mic, Gift
 } = LucideReact;
 
 // ----- Icon resolver for stories ----------------------------------------
@@ -148,28 +167,48 @@ function StoryIcon({ name, size = 22, color = "#FBF8F0" }) {
   return <Cmp size={size} color={color} strokeWidth={1.6} />;
 }
 
+// ----- Empty metric (pre-launch honesty placeholder) --------------------
+// Used everywhere a number will eventually live. Calm & disciplined, not
+// broken: hourglass/sprout glyph, label, an em-dash value, italic milestone.
+function EmptyMetric({ label, caption, icon = "Hourglass" }) {
+  const Cmp = LucideReact[icon] || LucideReact.Hourglass;
+  return (
+    <div style={{
+      borderRadius: 14, border: "1px dashed var(--mist-light)",
+      background: "rgba(154,147,135,.06)", padding: "10px 12px"
+    }}>
+      <div className="flex items-center gap-1.5">
+        <Cmp size={14} color="var(--sage)" strokeWidth={1.8} />
+        <span className="text-[11px] uppercase tracking-wider" style={{ color: "var(--sage)", fontWeight: 700 }}>{label}</span>
+      </div>
+      <div className="font-display" style={{ fontSize: 22, color: "var(--mist-light)", lineHeight: 1, marginTop: 4 }}>—</div>
+      {caption && <div className="mt-1" style={{ fontSize: 11, fontStyle: "italic", color: "var(--sage)", lineHeight: 1.35 }}>{caption}</div>}
+    </div>);
+
+}
+
 // ----- Buttons -----------------------------------------------------------
-function GoldButton({ children, onClick, full=false, icon=true, type="button" }) {
+function GoldButton({ children, onClick, full = false, icon = true, type = "button" }) {
   return (
     <button type={type} onClick={onClick} className={`btn btn-gold ${full ? "w-full" : ""}`}>
       {children}
       {icon && <ArrowRight size={18} strokeWidth={2.4} />}
-    </button>
-  );
+    </button>);
+
 }
-function LeafButton({ children, onClick, full=false }) {
+function LeafButton({ children, onClick, full = false }) {
   return (
     <button onClick={onClick} className={`btn btn-leaf ${full ? "w-full" : ""}`}>
       {children}
-    </button>
-  );
+    </button>);
+
 }
-function GhostButton({ children, onClick, full=false }) {
+function GhostButton({ children, onClick, full = false }) {
   return (
     <button onClick={onClick} className={`btn btn-ghost ${full ? "w-full" : ""}`}>
       {children}
-    </button>
-  );
+    </button>);
+
 }
 
 // ----- Grains progress motif --------------------------------------------
@@ -177,80 +216,124 @@ function GrainProgress({ total, current }) {
   // current = index of the "current" step (0-indexed); steps < current are filled.
   return (
     <div className="grain-row">
-      {Array.from({ length: total }).map((_, i) => (
-        <div
-          key={i}
-          className={`grain-dot ${i < current ? "filled" : i === current ? "current" : ""}`}
-          style={{ transform: `rotate(${(i % 2 === 0 ? -8 : 6)}deg)` }}
-        />
-      ))}
-    </div>
-  );
+      {Array.from({ length: total }).map((_, i) =>
+      <div
+        key={i}
+        className={`grain-dot ${i < current ? "filled" : i === current ? "current" : ""}`}
+        style={{ transform: `rotate(${i % 2 === 0 ? -8 : 6}deg)` }} />
+
+      )}
+    </div>);
+
 }
 
 // ----- Constraint pill --------------------------------------------------
-function ConstraintPill({ label, active=false, onClick }) {
+function ConstraintPill({ label, active = false, onClick }) {
   return (
     <button
       onClick={onClick}
       className="pill"
       style={
-        active
-          ? { background: "var(--forest)", color: "var(--cream)", borderColor: "var(--forest)" }
-          : undefined
-      }
-    >
+      active ?
+      { background: "var(--forest)", color: "var(--cream)", borderColor: "var(--forest)" } :
+      undefined
+      }>
+      
       {label}
-    </button>
-  );
+    </button>);
+
 }
 
 // ----- Tag (read-only constraint) ---------------------------------------
 function ConstraintTag({ label }) {
   const variant =
-    label === "Remote" || label === "Fleksibel" ? "pill-leaf" :
-    label === "Didanai" ? "pill-gold" :
-    label === "Pemula"  ? "pill-clay" :
-    "";
+  label === "Remote" || label === "Fleksibel" ? "pill-leaf" :
+  label === "Didanai" ? "pill-gold" :
+  label === "Pemula" ? "pill-clay" :
+  "";
   return <span className={`pill ${variant}`}>{label}</span>;
 }
 
 // ----- Story card --------------------------------------------------------
-function StoryCard({ story: rawStory, onOpen, delay=0 }) {
+function StoryCard({ story: rawStory, onOpen, delay = 0 }) {
   const t = useT();
   const story = useLocalizedStory(rawStory);
   return (
     <button
       onClick={() => onOpen(rawStory)}
       className="card anim-fade-up text-left w-full overflow-hidden flex flex-col"
-      style={{ animationDelay: `${delay}ms`, padding: 0 }}
-    >
+      style={{ animationDelay: `${delay}ms`, padding: 0 }}>
+      
       <div className="relative h-28" style={{ background: story.bg }}>
-        <div className="grain" style={{ position:"absolute", inset:0 }} />
+        <div className="grain" style={{ position: "absolute", inset: 0 }} />
         <div className="absolute bottom-3 left-4 flex items-center gap-2">
-          <span className="pill" style={{ background:"rgba(251,248,240,.85)", borderColor:"transparent" }}>
+          <span className="pill" style={{ background: "rgba(251,248,240,.85)", borderColor: "transparent" }}>
             <StoryIcon name={story.icon} size={14} color="#16402E" />
             {story.role.split("→")[1]?.trim() || story.role}
           </span>
         </div>
-        <div className="absolute top-3 right-3 pill pill-gold">{story.match}% match</div>
       </div>
       <div className="px-4 pt-3 pb-4">
-        <div className="text-xs" style={{ color: "var(--leaf)", fontWeight: 600, letterSpacing:".06em", textTransform:"uppercase" }}>
+        <div className="text-xs" style={{ color: "var(--leaf)", fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase" }}>
           {story.name}, {story.age} · {story.city}
         </div>
-        <div className="font-display mt-1" style={{ fontSize: 19, lineHeight: 1.25, color: "var(--forest)", textWrap:"pretty" }}>
+        <div className="font-display mt-1" style={{ lineHeight: 1.25, color: "var(--forest)", textWrap: "pretty", fontSize: "14px" }}>
           "{story.hook}"
         </div>
         <div className="mt-3 flex items-center gap-1" style={{ color: "var(--clay)", fontSize: 13, fontWeight: 600 }}>
           {t("Baca kisahnya")} <ChevronRight size={14} />
         </div>
       </div>
-    </button>
-  );
+    </button>);
+
 }
 
-// ----- Job card ----------------------------------------------------------
+// ----- Expert card -------------------------------------------------------
+// Expert Share pieces: practitioner Q&A, visually distinct from StoryCard.
+// No "match %"; instead a portrait avatar, role/org credential and a pull quote.
+function ExpertCard({ expert, onOpen, delay = 0 }) {
+  const t = useT();
+  const lang = useLang();
+  const role = trL(expert.role, lang);
+  const field = trL(expert.field, lang);
+  const hook = trL(expert.hook, lang);
+  return (
+    <button
+      onClick={() => onOpen(expert)}
+      className="card anim-fade-up text-left w-full overflow-hidden flex flex-col"
+      style={{ animationDelay: `${delay}ms`, padding: 0 }}>
+      
+      <div className="relative px-4 pt-4 pb-3 flex items-center gap-3" style={{ background: expert.bg }}>
+        <div className="grain" style={{ position: "absolute", inset: 0 }} />
+        <div className="relative" style={{
+          width: 52, height: 52, borderRadius: 16, flexShrink: 0,
+          background: "rgba(255,254,250,.16)", border: "1.5px solid rgba(255,254,250,.5)",
+          display: "grid", placeItems: "center", backdropFilter: "blur(2px)"
+        }}>
+          <span className="serif-accent" style={{ color: "var(--ivory)", fontSize: 26, lineHeight: 1 }}>{expert.initials}</span>
+        </div>
+        <div className="relative" style={{ minWidth: 0 }}>
+          <div className="text-[10px] uppercase tracking-wider flex items-center gap-1" style={{ color: "rgba(255,254,250,.82)", fontWeight: 700 }}>
+            <Sparkles size={11} /> {t("Expert Share")}
+          </div>
+          <div className="font-display" style={{ fontSize: 18, color: "var(--ivory)", lineHeight: 1.15 }}>{expert.name}</div>
+          <div className="text-[12px]" style={{ color: "rgba(255,254,250,.85)", lineHeight: 1.25 }}>
+            {role} · {expert.org.split("—")[0].trim()}
+          </div>
+        </div>
+      </div>
+      <div className="px-4 pt-3 pb-4">
+        <span className="pill pill-leaf" style={{ fontSize: 10 }}><StoryIcon name={expert.icon} size={12} color="var(--srijau-forest)" /> {field}</span>
+        <div className="serif-accent mt-2" style={{ lineHeight: 1.3, color: "var(--srijau-wine)", textWrap: "pretty", fontSize: "15px" }}>
+          “{hook}”
+        </div>
+        <div className="mt-3 flex items-center gap-1" style={{ color: "var(--clay)", fontSize: 13, fontWeight: 600 }}>
+          {t("Baca wawancara")} <ChevronRight size={14} />
+        </div>
+      </div>
+    </button>);
+
+}
 function JobCard({ job, onOpen }) {
   return (
     <button onClick={onOpen} className="card w-full text-left p-4 flex flex-col gap-2 anim-fade-up">
@@ -274,8 +357,8 @@ function JobCard({ job, onOpen }) {
       <div className="flex flex-wrap gap-1.5 mt-1">
         {job.tags.map((t) => <ConstraintTag key={t} label={t} />)}
       </div>
-    </button>
-  );
+    </button>);
+
 }
 
 // ----- Course card -------------------------------------------------------
@@ -297,19 +380,20 @@ function CourseCard({ course, onOpen }) {
       <div className="flex flex-wrap gap-1.5 mt-1">
         {course.tags.map((t) => <ConstraintTag key={t} label={t} />)}
       </div>
-    </button>
-  );
+    </button>);
+
 }
 
 // ----- Bottom tab bar ----------------------------------------------------
 function TabBar({ tab, setTab }) {
   const t = useT();
   const items = [
-    { key: "home", label: "Beranda", Icon: Home },
-    { key: "opps", label: "Peluang", Icon: Compass },
-    { key: "journey", label: "Perjalananku", Icon: Trophy },
-    { key: "profile", label: "Profil", Icon: User },
-  ];
+  { key: "home", label: "Beranda", Icon: Home },
+  { key: "opps", label: "Peluang", Icon: Compass },
+  { key: "mentor", label: "Mentor", Icon: Users },
+  { key: "journey", label: "Perjalananku", Icon: Trophy },
+  { key: "profile", label: "Profil", Icon: User }];
+
   return (
     <nav
       className="absolute bottom-0 left-0 right-0 flex items-stretch justify-around"
@@ -318,9 +402,9 @@ function TabBar({ tab, setTab }) {
         backdropFilter: "blur(14px) saturate(140%)",
         borderTop: "1px solid var(--mist)",
         paddingBottom: "max(env(safe-area-inset-bottom), 8px)",
-        zIndex: 30,
-      }}
-    >
+        zIndex: 30
+      }}>
+      
       {items.map(({ key, label, Icon }) => {
         const active = tab === key;
         return (
@@ -328,8 +412,8 @@ function TabBar({ tab, setTab }) {
             key={key}
             onClick={() => setTab(key)}
             className="flex flex-col items-center gap-1 pt-2.5 pb-1.5 flex-1"
-            style={{ color: active ? "var(--forest)" : "var(--sage)" }}
-          >
+            style={{ color: active ? "var(--forest)" : "var(--sage)" }}>
+            
             <Icon size={22} strokeWidth={active ? 2.2 : 1.6} />
             <span className="text-[11px]" style={{ fontWeight: active ? 700 : 500 }}>{t(label)}</span>
             <span style={{
@@ -337,15 +421,22 @@ function TabBar({ tab, setTab }) {
               background: active ? "var(--gold)" : "transparent",
               marginTop: 1
             }} />
-          </button>
-        );
+          </button>);
+
       })}
-    </nav>
-  );
+    </nav>);
+
 }
 
 // ----- Header ------------------------------------------------------------
-function Header({ title, onBack, right }) {
+// onHome (optional) renders a persistent "Beranda" button so every overlay
+// screen has a one-tap path back to the app home, alongside the back arrow.
+function Header({ title, onBack, right, onHome }) {
+  const t = useT();
+  const ctxHome = React.useContext(HomeContext);
+  // Explicit prop wins; otherwise auto-show on deeper pages (those with a back
+  // arrow). Top-level tab screens already have the bottom bar, so skip them.
+  const home = onHome !== undefined ? onHome : (onBack ? ctxHome : null);
   return (
     <div
       className="sticky top-0 flex items-center justify-between px-4 py-3"
@@ -353,20 +444,31 @@ function Header({ title, onBack, right }) {
         background: "rgba(251,248,240,.92)",
         backdropFilter: "blur(14px) saturate(140%)",
         borderBottom: "1px solid var(--mist)",
-        zIndex: 20,
-      }}
-    >
-      <div className="flex items-center gap-2">
-        {onBack && (
-          <button onClick={onBack} className="p-1.5 -ml-1.5 rounded-full" style={{ color: "var(--forest)" }}>
+        zIndex: 20
+      }}>
+      
+      <div className="flex items-center gap-2 min-w-0">
+        {onBack &&
+        <button onClick={onBack} className="p-1.5 -ml-1.5 rounded-full" style={{ color: "var(--forest)", flexShrink: 0 }}>
             <ArrowLeft size={20} />
           </button>
-        )}
-        <div className="font-display" style={{ fontSize: 18, color: "var(--forest)" }}>{title}</div>
+        }
+        <div className="font-display truncate" style={{ fontSize: 18, color: "var(--forest)" }}>{title}</div>
       </div>
-      <div>{right}</div>
-    </div>
-  );
+      <div className="flex items-center gap-2" style={{ flexShrink: 0 }}>
+        {right}
+        {home &&
+        <button onClick={home} className="flex items-center gap-1.5" style={{
+          padding: "7px 12px", borderRadius: 999, minHeight: 36,
+          border: "1px solid var(--mist)", background: "var(--ivory)",
+          color: "var(--forest)", fontWeight: 600, fontSize: 12.5
+        }}>
+            <Home size={14} strokeWidth={2} /> {t("Beranda")}
+          </button>
+        }
+      </div>
+    </div>);
+
 }
 
 // ----- WhatsApp toast ----------------------------------------------------
@@ -374,13 +476,13 @@ function WhatsAppToast({ message, name, onAct, onClose, ctaLabel = "Kirim linkny
   return (
     <div
       className="toast-in absolute left-4 right-4"
-      style={{ bottom: 96, zIndex: 50 }}
-    >
+      style={{ bottom: 96, zIndex: 50 }}>
+      
       <div className="card p-3 flex gap-3 items-start" style={{ borderColor: "rgba(37,211,102,.35)", background: "var(--cream)" }}>
         <div
           className="flex items-center justify-center"
-          style={{ width: 40, height: 40, borderRadius: 999, background: "var(--whatsapp)", flexShrink: 0 }}
-        >
+          style={{ width: 40, height: 40, borderRadius: 999, background: "var(--whatsapp)", flexShrink: 0 }}>
+          
           <MessageCircle size={20} color="white" />
         </div>
         <div className="flex-1 min-w-0">
@@ -403,8 +505,8 @@ function WhatsAppToast({ message, name, onAct, onClose, ctaLabel = "Kirim linkny
           <X size={16} />
         </button>
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
 // ----- Funnel-stage dev indicator ---------------------------------------
@@ -423,18 +525,18 @@ function StageIndicator({ stage }) {
         letterSpacing: ".06em",
         textTransform: "uppercase",
         zIndex: 40,
-        boxShadow: "0 4px 10px rgba(22,64,46,.25)",
-      }}
-    >
-      ● {stage}
-    </div>
-  );
+        boxShadow: "0 4px 10px rgba(22,64,46,.25)"
+      }}>
+      
+      ● BETA VERSION
+    </div>);
+
 }
 
 Object.assign(window, {
   GoldButton, LeafButton, GhostButton,
   GrainProgress, ConstraintPill, ConstraintTag,
-  StoryCard, JobCard, CourseCard,
+  StoryCard, JobCard, CourseCard, ExpertCard, EmptyMetric,
   TabBar, Header, WhatsAppToast, StageIndicator, StoryIcon,
   // re-export icons used elsewhere
   ArrowRight, ArrowLeft, Check, ChevronRight, ChevronDown, X, Bookmark, BookmarkCheck,
@@ -442,5 +544,5 @@ Object.assign(window, {
   MapPin, Clock, GraduationCap, MessageCircle, Star, Heart, Share2, Trophy,
   Lock, Filter, Users, Send, Award, Bell,
   User, Settings, Globe, LogOut, CreditCard, Pencil, Crown, Receipt,
-  ShieldCheck, Calendar, Upload, Bot, Mic, Gift,
+  ShieldCheck, Calendar, Upload, Bot, Mic, Gift
 });

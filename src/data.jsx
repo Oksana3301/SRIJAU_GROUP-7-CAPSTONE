@@ -8,7 +8,7 @@ const STORIES = [
     age: 23,
     city: "Bandung",
     role: "Mahasiswi → Koordinator Proyek Surya",
-    hook: "Aku kira karier hijau hanya untuk insinyur laki-laki. Ternyata aku salah.",
+    hook: "Aku kira karier hijau hanya untuk laki-laki. Ternyata salah.",
     match: 87,
     bg: "linear-gradient(135deg, #D8A33A 0%, #C26A45 60%, #16402E 100%)",
     icon: "Sun",
@@ -251,7 +251,7 @@ const FUNNEL = [
 
 // ---- Profile (mock account) ----
 const PROFILE_DEFAULT = {
-  name: "Dewi",
+  name: "Sri Dewi",
   email: "dewi.r@email.com",
   phone: "+62 812-3456-7890",
   city: "Bandung",
@@ -440,6 +440,34 @@ const STRINGS_EN = {
   "Mitra": "Partners",
   "Kisah mereka": "Their stories",
   "4 perempuan, 4 jalur": "4 women, 4 paths",
+  // Expert Share
+  "Expert Share": "Expert Share",
+  "Kata pakar": "Expert insight",
+  "Pelajaran dari pemimpin hijau": "Lessons from green leaders",
+  "Suara pemimpin perempuan di ekonomi hijau": "Voices of women leaders in the green economy",
+  "Baca wawancara": "Read the interview",
+  "Wawancara": "Interview",
+  "pertanyaan": "questions",
+  "Pelajaran untukmu": "Takeaways for you",
+  "Terinspirasi? Temukan jalur hijaumu sendiri.": "Inspired? Find your own green path.",
+  "Pakar lain": "Other experts",
+  // Home — mission / features / pricing
+  "Misi kami": "Our mission",
+  "Indonesia butuh 1,8 juta pekerjaan hijau pada 2030.": "Indonesia needs 1.8 million green jobs by 2030.",
+  "Perempuan sering jadi jawaban yang terlewat.": "Women are often the overlooked answer.",
+  "Srijau menutup tiga jurang sekaligus — informasi, konversi, dan dukungan — agar lebih banyak perempuan benar-benar sampai ke pekerjaan hijau.": "Srijau closes three gaps at once — information, conversion, and support — so more women actually reach green jobs.",
+  "Bagaimana Srijau bekerja": "How Srijau works",
+  "Diagnostik 90 detik": "90-second diagnostic",
+  "7 pertanyaan, satu jalur yang dipersonalisasi.": "7 questions, one personalized path.",
+  "Yang kamu punya, yang kamu perlu, satu langkah.": "What you have, what you need, one step.",
+  "Matchmaking transparan": "Transparent matchmaking",
+  "Lowongan & kursus yang cocok — lengkap alasannya.": "Jobs & courses that fit — with the reasons.",
+  "Mentor + Validasi": "Mentor + Validation",
+  "Dampingan manusia dan outcome terverifikasi.": "Human support and verified outcomes.",
+  "Geser": "Swipe",
+  "Diagnostik & Pathway Card selalu gratis. Naik tingkat saat kamu siap.": "The diagnostic & Pathway Card are always free. Level up when you're ready.",
+  "Paling dipilih": "Most chosen",
+  "Dashboard hasil survei": "Survey results dashboard",
   "Untuk mitra & dampak": "For partners & impact",
   "Lihat funnel & outcome kami": "See our funnel & outcomes",
   // Story
@@ -1070,6 +1098,172 @@ const ASSIST_PROMPTS = [
     enA: "For your path, the 6-week Solar PV course has 2 funded options — Rp 0 for you. Enrollment closes in 5 days. Shall I send the link via WhatsApp?" },
 ];
 
+// ============================================================
+//  EXPERT SHARE — interviews with women leaders in the green economy.
+//  Distinct from STORIES (personal journeys): these are practitioner Q&A
+//  pieces. Bilingual via {id, en} fields, resolved with trL(field, lang).
+//  Answer bodies are stored as paragraph arrays so they render as articles.
+// ============================================================
+const EXPERTS = [
+  {
+    id: "falasifah",
+    name: "Falasifah",
+    org: "Albitec — PT Alga Bioteknologi Indonesia",
+    city: "Jawa Tengah",
+    initials: "F",
+    icon: "Leaf",
+    bg: "linear-gradient(135deg, #234A39 0%, #2E6951 45%, #C89B5C 100%)",
+    role: { id: "Direktur Eksekutif", en: "Executive Director" },
+    field: { id: "Bio-ekonomi hijau · Spirulina", en: "Green bio-economy · Spirulina" },
+    hook: {
+      id: "Spirulina bukan sekadar komoditas — ia bagian dari solusi ekonomi hijau yang berkelanjutan.",
+      en: "Spirulina isn't just a commodity — it's part of a sustainable green-economy solution.",
+    },
+    intro: {
+      id: "Perempuan pemimpin di industri bio-ekonomi hijau berbasis sumber daya lokal Jawa Tengah yang telah menembus pasar global — dari riset spirulina hingga forum Algae Europe. Bagaimana bisnis berbasis sumber daya alam lokal bisa menjadi green job yang nyata, dan peran perempuan sebagai penggeraknya.",
+      en: "A woman leading a green bio-economy built on local Central Java resources that has reached global markets — from spirulina research to the Algae Europe forum. How a business rooted in local natural resources becomes a real green job, and the role of women as its driving force.",
+    },
+    qa: [
+      {
+        q: {
+          id: "Bisa Ibu ceritakan awal mula mendirikan Albitec — apa yang membuat Ibu memilih spirulina, dan bagaimana Ibu melihat ini sebagai bagian dari ekonomi hijau?",
+          en: "Can you tell us how Albitec began — what made you choose spirulina, and how do you see it as part of the green economy?",
+        },
+        a: {
+          id: [
+            "Albitec berawal dari riset spirulina yang saya mulai pada 2018. Latar belakang saya di bidang biologi membuat saya dekat dengan dunia mikroalga dan melihat potensinya yang sangat besar. Saya juga pernah ke Rote, NTT, dan melihat langsung banyak anak mengalami stunting — dari situ saya sadar persoalan nutrisi masih jadi tantangan besar di Indonesia.",
+            "Tanpa nutrisi yang baik, kesehatan manusia tidak optimal. Kebutuhan protein tinggi juga penting di sektor peternakan, sementara harga sumber protein masih mahal. Spirulina punya kandungan protein sangat tinggi dan bisa dimanfaatkan sebagai pupuk karena nutrisinya mudah diserap tanaman.",
+            "Dibanding mikroalga lain, spirulina relatif lebih mudah dibudidayakan. Ia juga menyerap karbon dioksida lewat fotosintesis dan menghasilkan oksigen dengan cepat — potensinya menyerap karbon jauh lebih besar dibanding pohon.",
+            "Karena saya tumbuh di komunitas pecinta lingkungan, saya melihat spirulina bukan sekadar komoditas bisnis, tetapi bagian dari solusi ekonomi hijau yang berkelanjutan. Dari situ saya yakin mikroalga bisa jadi potensi besar untuk masa depan green economy Indonesia.",
+          ],
+          en: [
+            "Albitec began with spirulina research I started in 2018. My background in biology kept me close to the world of microalgae, and I saw its enormous potential. I had also visited Rote, in East Nusa Tenggara, and seen firsthand how many children still suffer from stunting — that made me realize nutrition is still a major challenge in Indonesia.",
+            "Without good nutrition, human health can't be optimal. High-protein needs also matter in livestock farming, yet protein sources remain expensive. Spirulina has very high protein content and can even be used as fertilizer because its nutrients are easily absorbed by plants.",
+            "Compared with other microalgae, spirulina is relatively easy to cultivate. It also absorbs carbon dioxide through photosynthesis and produces oxygen very quickly — its carbon-capture potential is far greater than a tree's.",
+            "Because I grew up in a community of environmentalists, I saw spirulina not merely as a business commodity but as part of a sustainable green-economy solution. That's where my conviction came from: microalgae can be a huge opportunity for the future of Indonesia's green economy.",
+          ],
+        },
+      },
+      {
+        q: {
+          id: "Bagaimana perjalanan awal membangun Albitec, dan apa saran praktis bagi perempuan muda yang ingin memulai meski dengan keterbatasan sumber daya? Apa tantangan terbesar saat menembus pasar internasional?",
+          en: "What was the early journey of building Albitec like, and what practical advice would you give young women starting out with limited resources? What was the biggest challenge entering international markets?",
+        },
+        a: {
+          id: [
+            "Albitec resmi berdiri pada 2020, meski risetnya sudah dimulai sejak 2018. Perjalanan awalnya tidak mudah — saya dari jurusan biologi dan sama sekali tidak punya latar belakang bisnis, jadi saya harus banyak belajar, terutama membangun mindset sebagai entrepreneur.",
+            "Saat kami mulai, pandemi Covid-19 sedang berlangsung. Kami sempat kesulitan karena keterbatasan pendanaan untuk membangun pabrik, bahkan beberapa kali merasa usaha ini hampir berhenti. Tapi saya percaya selalu ada jalan selama kita terus berusaha dan mau belajar.",
+            "Soal keterbatasan sumber daya, modal itu bukan hanya soal uang. Yang paling penting justru kompetensi dan kemampuan komunikasi. Saya mendapat angel investor bukan lewat pitching formal, tapi karena bercerita tentang rasa penasaran dan ketertarikan saya pada mikroalga kepada orang yang ternyata punya visi sama.",
+            "Untuk perempuan muda yang ingin memulai green startup: jangan takut memulai meski belum punya semuanya. Yang penting mau belajar, terus membangun kapasitas diri, dan mampu mengkomunikasikan apa yang ingin kita bangun.",
+            "Saat masuk pasar internasional, tantangan terbesarnya memastikan kapasitas dan kualitas produk benar-benar sesuai standar global. Di Indonesia masih banyak pelaku usaha yang enggan mengurus sertifikasi atau birokrasi ekspor karena dianggap rumit — padahal peluang pasar luar negeri sangat besar. Standar spirulina di dalam dan luar negeri juga berbeda, jadi kita harus memahami pasar dan menyesuaikan produk.",
+          ],
+          en: [
+            "Albitec was formally established in 2020, though the research had started back in 2018. The early journey wasn't easy — I came from biology with no business background at all, so I had to learn a lot, especially building an entrepreneur's mindset.",
+            "When we started, the Covid-19 pandemic was underway. We struggled with limited funding to build the factory, and several times it felt like the venture might stop midway. But I believe there's always a way as long as we keep trying and keep learning.",
+            "On limited resources — capital isn't only about money. What matters most is competence and the ability to communicate. I found my angel investor not through a formal pitch, but by sharing my curiosity and fascination with microalgae to someone who turned out to share the same vision.",
+            "For young women who want to start a green startup: don't be afraid to begin even before you have everything. What matters is the willingness to learn, to keep building your own capacity, and to communicate what you want to build.",
+            "Entering international markets, the biggest challenge was making sure product capacity and quality truly met global standards. In Indonesia many businesses are reluctant to handle certification or export bureaucracy because it seems complicated — yet the overseas market opportunity is enormous. Spirulina standards also differ at home and abroad, so you must understand the market and adapt the product.",
+          ],
+        },
+      },
+      {
+        q: {
+          id: "Keterampilan atau kompetensi apa yang paling dibutuhkan di industri bio-ekonomi hijau, dan bagaimana perempuan muda mempersiapkan diri?",
+          en: "Which skills or competencies are most needed in the green bio-economy, and how can young women prepare for a career in this sector?",
+        },
+        a: {
+          id: [
+            "Kompetensi paling penting di bio-ekonomi hijau adalah kemampuan terus berinovasi. Kalau bicara bioteknologi, kesehariannya adalah research, research, and research — jadi kita harus punya curiosity tinggi dan selalu mau belajar hal baru.",
+            "Selain kemampuan teknis, keterampilan bisnis dan komunikasi juga sangat penting. Sebagus apa pun produknya, kalau tidak bisa dijual dan dikomunikasikan dengan baik, ia tidak akan berkembang.",
+            "Untuk perempuan muda, yang pertama perlu disiapkan adalah mindset. Jangan pandang ekonomi hijau hanya sebagai inovasi tanpa nilai ekonomi — justru peluang bisnisnya sangat besar, hanya saja masyarakat kita belum sepenuhnya aware.",
+            "Karena itu, perkuat knowledge dan kemampuan komunikasi — terutama bagaimana menjelaskan nilai inovasi hijau kepada masyarakat. Membangun komunikasi dengan publik adalah salah satu kunci berkembang di sektor ini.",
+          ],
+          en: [
+            "The most important competency in the green bio-economy is the ability to keep innovating. When you're in biotechnology, daily life is research, research, and research — so you need high curiosity and a constant willingness to learn new things.",
+            "Beyond technical ability, business and communication skills are crucial. No matter how good your product is, if you can't sell and communicate it well, it won't grow.",
+            "For young women, the first thing to prepare is mindset. Don't view the green economy as mere innovation with no economic value — its business opportunity is actually huge; our society just isn't fully aware of it yet.",
+            "So strengthen your knowledge and your communication skills — especially how to explain the value of green innovation to the public. Building communication with the public is one of the keys to growing in this sector.",
+          ],
+        },
+      },
+      {
+        q: {
+          id: "Apakah ada momen ketika Ibu merasa diremehkan karena gender? Bagaimana Ibu meresponsnya?",
+          en: "Was there a moment when you felt underestimated because of your gender? How did you respond?",
+        },
+        a: {
+          id: [
+            "Saya pernah beberapa kali diremehkan, terutama di masa awal. Saat itu saya bahkan belum lulus kuliah, jadi banyak yang meragukan kemampuan saya — terutama laki-laki. Mereka mempertanyakan apakah saya benar-benar mampu membangun pabrik sebesar itu dan memimpin proyek besar.",
+            "Saya juga pernah diremehkan di sebuah forum profesional karena dianggap tidak punya pengalaman kerja formal. Meski aktif berorganisasi dan menjadi relawan, tetap ada anggapan saya tidak cukup kompeten. Orang yang meremehkan saya bahkan berlatar pendidikan luar negeri dan jauh lebih tinggi.",
+            "Pengalaman itu membuat saya sadar masyarakat masih punya standar tertentu tentang pemimpin — harus laki-laki, berpendidikan tinggi, atau berpengalaman. Tapi bagi saya, satu-satunya cara merespons adalah membuktikan lewat kerja nyata.",
+            "Sebanyak apa pun kita menjelaskan diri, itu tak akan mengubah pandangan orang kalau belum ada bukti. Jadi saya memilih fokus bekerja dan menunjukkan bahwa saya mampu. Sampai hari ini Albitec tetap bertahan, berkembang, dan terus berjalan.",
+          ],
+          en: [
+            "I was underestimated several times, especially in the early days. Back then I hadn't even graduated, so many people doubted my abilities — men especially. They questioned whether I could really build a factory that size and lead a big project.",
+            "I was also belittled at a professional forum because I was seen as lacking formal work experience. Even though I was active in organizations and volunteering, there was still an assumption that I wasn't competent enough. The person who looked down on me even had an overseas education and far higher credentials.",
+            "That experience made me realize society still holds certain standards about leaders — they must be male, highly educated, or experienced. But for me, the only way to respond is to prove it through real work.",
+            "No matter how much we explain ourselves, it won't change people's views without proof. So I chose to focus on the work and show that I was capable. To this day Albitec is still standing, growing, and moving forward.",
+          ],
+        },
+      },
+      {
+        q: {
+          id: "Apakah ada jaringan atau komunitas perempuan di sektor green economy / bioteknologi yang Ibu rekomendasikan untuk pemula?",
+          en: "Are there women's networks or communities in the green economy / biotechnology you'd recommend for beginners?",
+        },
+        a: {
+          id: [
+            "Komunitas khusus perempuan di green economy atau bioteknologi sejauh ini memang belum banyak. Tapi saya aktif di beberapa jaringan seperti Konsorsium Bioteknologi Indonesia yang cukup banyak melibatkan perempuan.",
+            "Untuk pemula, penting sekali bergabung dengan konsorsium, asosiasi, atau komunitas yang relevan. Dari sana kita bisa memperluas wawasan, membangun relasi, dan belajar dari pengalaman orang lain.",
+            "Saya juga pernah ikut program Women Lead Ready to Explore di Australia yang seluruh pesertanya perempuan. Dari situ saya melihat perempuan punya tantangan berbeda dalam berbisnis — kadang lebih banyak memikirkan persoalan secara emosional dan mendalam. Justru karena itu, ekosistem yang saling mendukung sangat penting.",
+            "Kalau belum ada komunitas yang sesuai, kenapa tidak membentuk sendiri? Saat ini saya sedang membangun asosiasi mikroalga Indonesia dan asosiasi carbon trading berbasis mikroalga untuk mendorong regulasi dan pengembangan ekosistemnya — membawa perspektif perempuan dalam prosesnya.",
+          ],
+          en: [
+            "Women-specific communities in the green economy or biotechnology are still scarce. But I'm active in several networks such as the Indonesian Biotechnology Consortium, which involves quite a lot of women.",
+            "For beginners, it's very important to join a consortium, association, or relevant community. From there you can broaden your horizons, build relationships, and learn from others' experiences.",
+            "I also joined the Women Lead Ready to Explore program in Australia, where all the participants were women. There I saw that women face different challenges in business — sometimes weighing things more emotionally and deeply. And precisely because of that, a mutually supportive ecosystem is essential.",
+            "If there's no suitable community yet, why not build one? Right now I'm building an Indonesian microalgae association and a microalgae-based carbon-trading association to push for regulation and ecosystem development — bringing a woman's perspective into the process.",
+          ],
+        },
+      },
+      {
+        q: {
+          id: "Bagaimana Ibu mendefinisikan ‘sukses’ dalam green business? Apakah definisinya berubah seiring waktu?",
+          en: "How do you define ‘success’ in green business? Has your definition changed over time?",
+        },
+        a: {
+          id: [
+            "Bagi saya, sukses adalah kemampuan mencapai apa yang benar-benar ingin kita capai berdasarkan definisi kita sendiri, bukan standar orang lain. Ukuran sukses masyarakat berbeda-beda dan kadang membuat kita membandingkan diri.",
+            "Sejak awal saya membangun Albitec dengan visi “rahmatan lil alamin” — memberi manfaat bagi semua makhluk. Jadi green business bukan hanya soal keuntungan ekonomi, tetapi juga tanggung jawab terhadap lingkungan dan ekosistem.",
+            "Kami berusaha memastikan bisnis ini tidak hanya menguntungkan manusia, tapi juga memperhatikan pengolahan limbah dan bagaimana teknologi kami membantu lingkungan, tanaman, hingga ekosistem. Saya percaya prinsip “no one left behind” — tidak boleh ada yang tertinggal atau dirugikan.",
+            "Di Albitec kami juga berusaha transparan dengan membuat sustainability report dan mempublikasikan Life Cycle Assessment (LCA). Kalau ditanya apakah definisi sukses berubah — tujuan besarnya tetap sama, hanya saja saya belajar bahwa kesuksesan besar dibangun dari banyak kesuksesan kecil sepanjang perjalanan.",
+          ],
+          en: [
+            "For me, success is the ability to achieve what we truly want to achieve based on our own definition, not other people's standards. Society's measures of success vary and sometimes make us compare ourselves to others.",
+            "From the start I built Albitec with a vision of “rahmatan lil alamin” — being of benefit to all creatures. So green business isn't only about economic profit, but also responsibility toward the environment and the ecosystem.",
+            "We try to ensure this business doesn't only benefit humans, but also pays attention to waste processing and how our technology helps the environment, plants, and the whole ecosystem. I believe in the principle of “no one left behind” — no one should be left out or harmed.",
+            "At Albitec we also strive for transparency by producing a sustainability report and publishing a Life Cycle Assessment (LCA). As for whether my definition of success has changed — the larger goal stays the same; I've simply learned that great success is built from many small successes along the way.",
+          ],
+        },
+      },
+    ],
+    takeaways: {
+      id: [
+        "Modal bukan hanya uang — kompetensi dan komunikasi yang membuka pintu pendanaan.",
+        "Mulai meski belum punya semuanya; bangun kapasitas diri sambil berjalan.",
+        "Pasar global menuntut kualitas & sertifikasi — pahami pasarmu sebelum ekspor.",
+        "Belum ada komunitasnya? Bentuk sendiri.",
+      ],
+      en: [
+        "Capital isn't only money — competence and communication open the funding doors.",
+        "Start before you have everything; build your capacity as you go.",
+        "Global markets demand quality & certification — understand your market before exporting.",
+        "No community yet? Build one yourself.",
+      ],
+    },
+  },
+];
+
 Object.assign(window, {
   STORIES, DIAGNOSTIC, PATHWAYS, pickPathway,
   JOBS, COURSES, FILTERS, FUNNEL,
@@ -1078,4 +1272,150 @@ Object.assign(window, {
   MATCHES, SCORE_DIMS, MENTORS, MENTOR_SLOTS, OUTCOMES, ASSIST_PROMPTS,
   STRINGS_EN, STORIES_EN, DIAGNOSTIC_EN, PATHWAYS_EN,
   VALUE_STREAM, LEVERS, streamKpis,
+  EXPERTS,
+});
+
+// ============================================================
+//  LITMUS-TEST SURVEY — data for the 3 survey touchpoints, the full
+//  survey page (N15) and the results dashboard (N16). Bilingual via
+//  {id, en} fields resolved with trL(field, lang).
+// ============================================================
+
+// ---------- Apps Script wiring (live endpoint) ----------
+// Fire-and-forget POST to the Srijau Google Apps Script. mode:"no-cors" +
+// text/plain are REQUIRED by the Apps Script Web App contract — do not change.
+const SURVEY_ENDPOINT = "https://script.google.com/macros/s/AKfycbxlGLqCC9-dAx-WKR6KBaoEjiiF_Kh_5C0925fmj7t9f4fS7mX0PbxDZ_DkLHGSM36n/exec";
+
+const SESSION_ID = "srj_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now();
+
+async function kirimSurvei(payload) {
+  try {
+    await fetch(SURVEY_ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      redirect: "follow",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        ...payload,
+        timestamp: new Date().toISOString(),
+        session_id: SESSION_ID,
+        user_agent: navigator.userAgent,
+      }),
+    });
+    return { success: true };
+  } catch (error) {
+    console.error("Gagal kirim survei:", error);
+    return { success: false };
+  }
+}
+
+// The raffle reward strip — used at the head of the full survey (N15). The new
+// reward model: a Rp 150rb pool split randomly + a 3-winner raffle up to Rp 50rb.
+const REWARD_STRIP = {
+  title: { id: "🎁 Imbalan untuk responden beruntung", en: "🎁 Rewards for lucky respondents" },
+  lines: [
+    { id: "Rp 150.000 dibagikan acak ke beberapa responden terpilih", en: "Rp 150,000 split randomly among selected respondents" },
+    { id: "Undian 3 pemenang dapat hadiah hingga Rp 50.000/orang", en: "Raffle: 3 winners get up to Rp 50,000 each" },
+    { id: "Diumumkan via WhatsApp dalam 7 hari kerja", en: "Announced via WhatsApp within 7 business days" },
+  ],
+};
+
+// The quick 2-question sheet (Touchpoint A & B).
+const SURVEY_SHEET = {
+  headline: { id: "Sebentar, bantu kami 30 detik?", en: "Got 30 seconds to help us?" },
+  sub: { id: "Ikut undian hadiah sekaligus.", en: "Join the prize raffle while you're at it." },
+  emoji: ["😕", "😐", "🙂", "😊", "🤩"],
+  q1: { id: "Bagaimana pengalamanmu di Srijau sejauh ini?", en: "How has your Srijau experience been so far?" },
+  q2: {
+    label: { id: "Ada satu hal yang ingin kamu lihat berbeda? (opsional)", en: "One thing you'd want done differently? (optional)" },
+    placeholder: { id: "Tulis singkat — atau lewati", en: "Write briefly — or skip" },
+  },
+};
+
+// The full survey (N15) — EXACTLY 16 questions from the Srijau Google Form,
+// split into 2 sections. Grain progress shows Bagian 1/2 & 2/2.
+const SURVEY_SECTIONS = [
+  {
+    title: { id: "Tentang kamu", en: "About you" },
+    sub: { id: "Kami kenalan dulu yuk.", en: "Let's get to know you first." },
+    questions: [
+      { key: "nama", type: "shorttext", q: { id: "Nama", en: "Name" },
+        placeholder: { id: "Nama panggilan kamu", en: "Your nickname" } },
+      { key: "wa", type: "shorttext", q: { id: "No WhatsApp", en: "WhatsApp number" },
+        placeholder: { id: "628xxx (format internasional)", en: "628xxx (international format)" },
+        caption: { id: "Untuk pengumuman pemenang undian. Tidak akan kami pakai untuk hal lain.", en: "For raffle-winner announcements only. We won't use it for anything else." } },
+      { key: "lokasi", type: "shorttext", q: { id: "Lokasi", en: "Location" },
+        placeholder: { id: "Kota / kabupaten / provinsi", en: "City / regency / province" } },
+      { key: "gender", type: "choice", optional: true, q: { id: "Gender (opsional)", en: "Gender (optional)" },
+        options: [{ id: "Laki-laki", en: "Male" }, { id: "Perempuan", en: "Female" }, { id: "Lainnya / prefer not to say", en: "Other / prefer not to say" }] },
+      { key: "umur", type: "choice", q: { id: "Umur", en: "Age" },
+        options: ["<18", "18–24", "25–34", "35–44", "45–54", "≥55"] },
+      { key: "pekerjaan", type: "choice", q: { id: "Pekerjaan / Aktivitas", en: "Occupation / activity" },
+        options: [{ id: "Pelajar / Mahasiswa", en: "Student / college" }, { id: "Pekerja kantoran", en: "Office worker" }, { id: "Wirausaha", en: "Entrepreneur" }, { id: "Freelancer", en: "Freelancer" }, { id: "Ibu rumah tangga", en: "Homemaker" }, { id: "Lainnya", en: "Other" }] },
+    ],
+  },
+  {
+    title: { id: "Pengalaman kamu akses Srijau", en: "Your experience accessing Srijau" },
+    sub: { id: "Sekarang cerita pengalamanmu pakai Srijau.", en: "Now tell us about using Srijau." },
+    questions: [
+      { key: "tahuDari", type: "choice", q: { id: "Kamu pertama kali tahu Srijau dari mana?", en: "How did you first hear about Srijau?" },
+        options: [{ id: "Teman / Word of mouth", en: "Friend / word of mouth" }, { id: "Media sosial", en: "Social media" }, { id: "Website", en: "Website" }, { id: "Komunitas / kampus", en: "Community / campus" }, { id: "Lainnya", en: "Other" }] },
+      { key: "perangkat", type: "choice", q: { id: "Kamu pakai Srijau lewat perangkat apa?", en: "What device do you use Srijau on?" },
+        options: [{ id: "HP", en: "Phone" }, { id: "Laptop / desktop", en: "Laptop / desktop" }, { id: "Tablet", en: "Tablet" }] },
+      { key: "kemudahanLogin", type: "scale", q: { id: "Seberapa mudah proses masuk / daftar akun?", en: "How easy was signing in / registering?" },
+        low: { id: "Sangat sulit", en: "Very hard" }, high: { id: "Sangat mudah", en: "Very easy" } },
+      { key: "menitAkses", type: "shorttext", q: { id: "Kamu butuh berapa menit sampai berhasil akses pertama kali?", en: "How many minutes until your first successful access?" },
+        placeholder: { id: "Misal: 2, atau 'kurang dari 1 menit'", en: "e.g. 2, or 'less than 1 minute'" } },
+      { key: "kecepatanSitus", type: "scale", q: { id: "Seberapa cepat situs / aplikasinya terasa?", en: "How fast does the site / app feel?" },
+        low: { id: "Sangat lambat", en: "Very slow" }, high: { id: "Sangat cepat", en: "Very fast" } },
+      { key: "hematWaktu", type: "scale", q: { id: "Srijau membantu kamu menghemat waktu / tenaga dibanding cara sebelumnya?", en: "Does Srijau save you time / effort vs your old way?" },
+        low: { id: "Tidak membantu", en: "Not helpful" }, high: { id: "Sangat membantu", en: "Very helpful" } },
+      { key: "fiturPaling", type: "choice", q: { id: "Fitur mana yang paling kamu pakai?", en: "Which feature do you use most?" },
+        options: [{ id: "Cari lowongan", en: "Job search" }, { id: "Baca insight", en: "Read insights" }, { id: "Fitur edukasi", en: "Education" }, { id: "Komunitas", en: "Community" }, { id: "Lainnya", en: "Other" }] },
+      { key: "fiturMandek", type: "text", optional: true, q: { id: "Ada fitur yang bikin kamu mandek karena bingung atau terlalu banyak step? (opsional)", en: "Any feature that stalled you — confusing or too many steps? (optional)" },
+        placeholder: { id: "Kalau ada, sebutkan singkat. Boleh dikosongkan.", en: "If any, name it briefly. Can be left blank." } },
+      { key: "prioritasPerbaikan", type: "choice", q: { id: "Menurut kamu, prioritas perbaikan Srijau paling urgent apa?", en: "What's the most urgent fix for Srijau?" },
+        options: [{ id: "Speed / performa", en: "Speed / performance" }, { id: "UX / layout", en: "UX / layout" }, { id: "Akses / login", en: "Access / login" }, { id: "Konten", en: "Content" }, { id: "Support", en: "Support" }, { id: "Lainnya", en: "Other" }] },
+      { key: "harapanMingguIni", type: "text", optional: true, q: { id: "Kalau Srijau bisa memperbaiki 1 hal minggu ini, kamu berharap apa? (opsional)", en: "If Srijau could fix 1 thing this week, what would you hope for? (optional)" },
+        placeholder: { id: "Tulis bebas. Kalimat pendek juga oke.", en: "Write freely. A short sentence is fine." } },
+    ],
+  },
+];
+
+// Results dashboard (N16) — all mock numbers from the spec.
+const SURVEY_RESULTS = {
+  stats: [
+    { label: { id: "Total responden", en: "Total respondents" }, value: "142", note: { id: "litmus test", en: "litmus test" } },
+    { label: { id: "RR Post-Pathway", en: "Post-Pathway RR" }, value: "18%", note: { id: "target ≥15%", en: "target ≥15%" } },
+    { label: { id: "NPS", en: "NPS" }, value: "+34", note: { id: "sehat utk produk baru", en: "healthy for a new product" } },
+    { label: { id: "Mau bayar", en: "Willing to pay" }, value: "41%", note: { id: "dari responden", en: "of respondents" } },
+  ],
+  funnel: [
+    { point: { id: "Post-Pathway sheet", en: "Post-Pathway sheet" }, n: 88 },
+    { point: { id: "Tombol mengambang", en: "Floating button" }, n: 31 },
+    { point: { id: "Exit-intent + footer", en: "Exit-intent + footer" }, n: 23 },
+  ],
+  themes: [
+    { t: { id: "Mentor terasa mahal jika belum tahu hasil", en: "Mentoring feels expensive before seeing results" }, n: 22 },
+    { t: { id: "Saya butuh lebih banyak cerita ibu kembali bekerja", en: "I want more stories of mothers returning to work" }, n: 18 },
+    { t: { id: "Filter remote sangat membantu", en: "The remote filter is very helpful" }, n: 15 },
+  ],
+  tierDist: [
+    { name: "Pemula", en: "Starter", pct: 38 },
+    { name: "Akselerasi", en: "Accelerate", pct: 27 },
+    { name: "Gratis", en: "Free", pct: 22 },
+    { name: "Profesional", en: "Pro", pct: 13 },
+  ],
+  perPersona: [
+    { name: "Gratis", n: 44, nps: 41, pay: 33, tier: "Gratis" },
+    { name: "Pemula", n: 38, nps: 38, pay: 52, tier: "Pemula" },
+    { name: "Akselerasi", n: 34, nps: 29, pay: 44, tier: "Akselerasi" },
+    { name: "Professional", n: 26, nps: 27, pay: 38, tier: "Profesional" },
+  ],
+};
+
+Object.assign(window, {
+  SURVEY_SHEET, SURVEY_SECTIONS, SURVEY_RESULTS, REWARD_STRIP,
+  SURVEY_ENDPOINT, SESSION_ID, kirimSurvei,
 });
