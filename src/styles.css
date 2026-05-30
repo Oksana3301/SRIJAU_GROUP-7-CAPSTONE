@@ -114,9 +114,46 @@ body {
   body { background: var(--cream); }
 }
 
+/* Survey overlays (N15/N16) — centered, height-capped card on desktop so
+   the header + sticky footer buttons are always contained and never clipped;
+   full-screen on mobile to match the in-app phone view. */
+.survey-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(26,22,18,.40);
+  padding: 24px; box-sizing: border-box;
+  animation: surveyOverlayIn .26s ease both;
+}
+.survey-card {
+  position: relative;
+  width: 100%; max-width: 460px;
+  height: 100%; max-height: 880px;
+  background: var(--cream);
+  border-radius: 28px; overflow: hidden;
+  box-shadow: 0 30px 80px rgba(26,22,18,.34);
+  animation: surveyCardIn .42s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes surveyOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes surveyCardIn { from { opacity: 0; transform: translateY(26px) scale(.985); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) {
+  .survey-overlay { padding: 0; }
+  .survey-card { max-width: none; max-height: none; height: 100%; border-radius: 0; }
+}
+
 /* Hide scrollbars within app */
 .scroll-area { overflow-y: auto; scrollbar-width: none; }
 .scroll-area::-webkit-scrollbar { display: none; }
+
+/* Horizontal snap carousel — used to stream Stories / Expert Share on mobile
+   so the first screen doesn't dump every card at once. */
+.snap-x {
+  display: flex; gap: 14px;
+  overflow-x: auto; scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.snap-x::-webkit-scrollbar { display: none; }
+.snap-x > * { scroll-snap-align: start; flex: 0 0 auto; }
 
 /* Buttons — primary is the Srijau signature gradient (wine→clay→forest) */
 .btn {
@@ -266,5 +303,33 @@ body {
   *, *::before, *::after {
     animation-duration: .01ms !important;
     transition-duration: .01ms !important;
+  }
+}
+
+/* Print: produce a COMPLETE methodology PDF — nothing clipped.
+   downloadPdf() adds .print-method to <body>; we hide the long landing
+   scroller and let the N19 overlay flow naturally across pages. */
+.print-only { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body.print-method, body.print-method #root, body.print-method #root > div {
+    height: auto !important; overflow: visible !important;
+  }
+  body.print-method .landing-scroll { display: none !important; }
+  body.print-method .print-region {
+    position: static !important; inset: auto !important;
+    height: auto !important; max-height: none !important;
+    overflow: visible !important; z-index: auto !important;
+    background: #fff !important;
+  }
+  body.print-method .no-print { display: none !important; }
+  body.print-method .print-only { display: block !important; }
+  body.print-method .card { box-shadow: none !important; }
+  body.print-method .card,
+  body.print-method section,
+  body.print-method article > section { break-inside: avoid; }
+  body.print-method, body.print-method * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 }

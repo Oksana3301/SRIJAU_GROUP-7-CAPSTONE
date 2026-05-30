@@ -344,7 +344,7 @@ function CertificateModal({ name, lang, onClose }) {
               <div className="text-left">
                 <div className="serif-accent" style={{ fontSize: 18, color: "var(--forest)" }}>Srijau</div>
                 <div style={{ height: 1, width: 80, background: "var(--mist-light)", marginTop: 2 }} />
-                <div className="text-[9px] mt-1" style={{ color: "var(--sage)" }}>{t("Tim Outcome Srijau")}</div>
+                <div className="text-[9px] mt-1" style={{ color: "var(--sage)" }}>{t("With honor by Srijau Team")}</div>
               </div>
               <div style={{
                 width: 40, height: 40, borderRadius: 999, border: "1.5px dashed var(--gold)",

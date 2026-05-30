@@ -12,6 +12,7 @@ import "./styles.css";
 import "./tweaks-panel.jsx";
 import "./data.jsx";
 import "./components.jsx";
+import "./impact.jsx";
 import "./screens.jsx";
 import "./landing.jsx";
 import "./tiers.jsx";
@@ -19,6 +20,9 @@ import "./journey2.jsx";
 import "./assist.jsx";
 import "./mentor.jsx";
 import "./ops.jsx";
+import "./survey.jsx";
+import "./mentor_raport.jsx";
+import "./ecopulse.jsx";
 import "./app.jsx";
 
 import { createRoot } from "react-dom/client";
