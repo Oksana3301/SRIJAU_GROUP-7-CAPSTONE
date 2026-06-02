@@ -1,8 +1,10 @@
 // screens.jsx — all 9 screens for Srijau prototype.
 
 // ============================ HOME ===========================
-function HomeScreen({ onOpenStory, onStartDiagnostic, onOpenImpact, onOpenCompare }) {
+function HomeScreen({ onOpenStory, onOpenExpert, onStartDiagnostic, onOpenImpact, onOpenCompare, onOpenBidang, showRouterBanner, onDismissBanner, onOpenArticle, onOpenInsight, onOpenExpertShare, onSeeResearch, disclosure }) {
   const t = useT();
+  const lang = useLang();
+  const { Compass, FileText, Link2, HandHeart } = LucideReact;
   // Sticky-CTA visibility: fade in after hero scrolls past.
   const [showSticky, setShowSticky] = useState(false);
   const scrollRef = useRef(null);
@@ -16,6 +18,21 @@ function HomeScreen({ onOpenStory, onStartDiagnostic, onOpenImpact, onOpenCompar
 
   return (
     <div ref={scrollRef} className="scroll-area pb-28" style={{ height: "100%" }}>
+      {/* v11 — Layer 4 status strip + focus/lengkap toggle */}
+      {disclosure && <StatusStrip jalur={disclosure.jalur} />}
+      {disclosure && <DisclosureToggle onFocus={disclosure.onFocus} />}
+      {/* Skip-diagnostic recovery banner (Fix #4 backend) */}
+      {showRouterBanner && (
+        <div className="px-4 py-2.5 flex items-center gap-2" style={{ background: "var(--paper)", borderBottom: "1px solid var(--mist)" }}>
+          <div className="flex-1 text-[12.5px]" style={{ color: "var(--ink)", lineHeight: 1.35 }}>
+            {t("Belum punya Jalur Karierku?")}{" "}
+            <button onClick={onStartDiagnostic} style={{ color: "var(--srijau-wine)", fontWeight: 700 }}>
+              {t("Cek 90 detik biar rekomendasi lebih akurat")} →
+            </button>
+          </div>
+          <button onClick={onDismissBanner} style={{ color: "var(--sage)", padding: 2, flexShrink: 0 }}><X size={16} /></button>
+        </div>
+      )}
       {/* Hero */}
       <section className="relative px-5 pt-10 pb-8 overflow-hidden">
         {/* organic blobs — brand wine / forest / gold */}
@@ -63,25 +80,9 @@ function HomeScreen({ onOpenStory, onStartDiagnostic, onOpenImpact, onOpenCompar
             {t("Untuk perempuan Indonesia yang ingin tumbuh bersama bumi. Temukan jalurmu — pekerjaan, pelatihan, atau bisnis hijau.")}
           </p>
 
-          {/* micro social proof — pulls conversion */}
-          <div className="mt-6 flex items-center gap-2.5 anim-fade-up" style={{ animationDelay: "320ms" }}>
-            <div className="flex" style={{ marginLeft: 2 }}>
-              {["#7B2D3F", "#2E6951", "#C89B5C", "#6B4F4A"].map((c, i) => (
-                <div key={i} style={{
-                  width: 24, height: 24, borderRadius: 999, background: c, border: "2px solid var(--cream)",
-                  marginLeft: i ? -8 : 0, display: "grid", placeItems: "center",
-                  color: "var(--ivory)", fontSize: 10, fontWeight: 700, fontFamily: "var(--font-display)",
-                }}>{["D", "S", "L", "R"][i]}</div>
-              ))}
-            </div>
-            <div className="text-[12px]" style={{ color: "var(--ink)", lineHeight: 1.3 }}>
-              <b style={{ color: "var(--srijau-wine)" }}>168 perempuan</b> {t("sudah dapat outcome terverifikasi")}
-            </div>
-          </div>
-
-          <div className="mt-3 text-[12px]">
+          <div className="mt-5 text-[12px]">
             <button onClick={onOpenCompare} style={{ color: "var(--srijau-wine)", fontWeight: 600 }}>
-              {t("Mulai gratis. Naik tingkat saat kamu siap.")} {t("Bandingkan paket")} →
+              {t("Mulai dengan gratis")} →
             </button>
           </div>
         </div>
@@ -89,56 +90,167 @@ function HomeScreen({ onOpenStory, onStartDiagnostic, onOpenImpact, onOpenCompar
 
       {/* Stats strip */}
       <section className="px-5">
-        <div className="card flex items-center justify-around py-3.5" style={{ background: "var(--gradient-srijau)", border: "none" }}>
+        <div className="card flex items-center justify-center gap-10 py-3.5" style={{ background: "var(--gradient-srijau)", border: "none" }}>
           {[
             { v: "1.8jt", l: "Pekerjaan hijau 2030" },
-            { v: "168", l: "Outcome terverifikasi" },
-            { v: "23", l: "Mitra" },
-          ].map((s, i) => (
+          ].map((s, i, arr) => (
             <React.Fragment key={s.l}>
               <div className="text-center px-2">
                 <div className="font-display" style={{ color: "var(--srijau-gold-soft)", fontSize: 20, lineHeight: 1 }}>{s.v}</div>
                 <div className="text-[10px] mt-1 uppercase tracking-wider" style={{ color: "rgba(255,254,250,.82)" }}>{t(s.l)}</div>
               </div>
-              {i < 2 && <div style={{ width: 1, height: 28, background: "rgba(255,254,250,.28)" }} />}
+              {i < arr.length - 1 && <div style={{ width: 1, height: 28, background: "rgba(255,254,250,.28)" }} />}
             </React.Fragment>
           ))}
         </div>
       </section>
 
-      {/* Stories */}
-      <section className="px-5 pt-8">
-        <div className="flex items-baseline justify-between mb-3">
-          <h2 className="font-display" style={{ fontSize: 24, color: "var(--forest)", letterSpacing:"-.01em" }}>
-            {t("Kisah mereka")}
-          </h2>
-          <span className="text-xs" style={{ color: "var(--sage)" }}>{t("4 perempuan, 4 jalur")}</span>
+      {/* Mission — what Srijau does & why */}
+      <section className="px-5 pt-9">
+        <div className="text-[11px] uppercase tracking-wider mb-1.5" style={{ color: "var(--srijau-wine)", fontWeight: 700, letterSpacing: ".16em" }}>
+          {t("Misi kami")}
         </div>
-        <div className="flex flex-col gap-4">
-          {STORIES.map((s, i) => (
-            <StoryCard key={s.id} story={s} onOpen={onOpenStory} delay={i * 80} />
+        <h2 className="font-display" style={{ fontSize: 23, lineHeight: 1.18, color: "var(--forest)", letterSpacing: "-.01em", textWrap: "balance" }}>
+          {t("Indonesia butuh 1,8 juta pekerjaan hijau pada 2030.")}{" "}
+          <em style={{ color: "var(--srijau-wine)" }}>{t("Perempuan sering jadi jawaban yang terlewat.")}</em>
+        </h2>
+        <p className="mt-2.5 text-sm" style={{ color: "var(--ink)", lineHeight: 1.55 }}>
+          {t("Srijau menutup tiga jurang sekaligus — informasi, konversi, dan dukungan — agar lebih banyak perempuan benar-benar sampai ke pekerjaan hijau.")}
+        </p>
+      </section>
+
+      {/* Features — how it works */}
+      <section className="px-5 pt-7">
+        <div className="flex items-baseline justify-between mb-3">
+          <h2 className="font-display" style={{ fontSize: 22, color: "var(--forest)", letterSpacing: "-.01em" }}>
+            {t("Bagaimana Srijau bekerja")}
+          </h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {[
+            { Icon: Compass,   t: t("Diagnostik 90 detik"),      d: t("7 pertanyaan, satu jalur yang dipersonalisasi.") },
+            { Icon: FileText,  t: t("Jalur Karierku"),             d: t("Yang kamu punya, yang kamu perlu, satu langkah.") },
+            { Icon: Link2,     t: t("Matchmaking transparan"),  d: t("Lowongan & kursus yang cocok — lengkap alasannya.") },
+            { Icon: HandHeart, t: t("Mentor + Validasi"),       d: t("Dampingan manusia dan outcome terverifikasi.") },
+          ].map((c, i) => (
+            <div key={i} className="card p-3.5 anim-fade-up" style={{ animationDelay: `${i * 70}ms` }}>
+              <div style={{ width: 38, height: 38, borderRadius: 12, background: "rgba(123,45,63,.08)", color: "var(--srijau-wine)", display: "grid", placeItems: "center" }}>
+                <c.Icon size={19} strokeWidth={1.7} />
+              </div>
+              <div className="font-display mt-2.5" style={{ fontSize: 15, color: "var(--forest)", lineHeight: 1.2 }}>{c.t}</div>
+              <div className="mt-1 text-[12.5px]" style={{ color: "var(--ink)", lineHeight: 1.4 }}>{c.d}</div>
+            </div>
           ))}
         </div>
       </section>
 
-      {/* Footer link to impact */}
-      <section className="px-5 pt-8 pb-4">
-        <button
-          onClick={onOpenImpact}
-          className="card w-full p-4 flex items-center justify-between"
-          style={{ borderStyle: "dashed", background: "transparent" }}
-        >
-          <div className="text-left">
-            <div className="text-xs uppercase tracking-wider" style={{ color: "var(--clay)", fontWeight: 700 }}>
-              {t("Untuk mitra & dampak")}
+      {/* Belajar bidang hijau (Fix 1.3) */}
+      <BelajarBidang onOpenBidang={onOpenBidang} />
+
+      {/* Insight Hub (v9 Fix C) */}
+      {onOpenArticle && <InsightHub onOpenArticle={onOpenArticle} onOpenInsight={onOpenInsight} />}
+
+      {/* Reset Trend — Research Share collection (v10/v12) */}
+      {onOpenExpertShare && <ExpertShareHub onOpen={onOpenExpertShare} onSeeAll={onSeeResearch} />}
+
+      {/* Stories — streamed as a swipe carousel */}
+      <section className="pt-9">
+        <div className="px-5 flex items-baseline justify-between mb-3">
+          <h2 className="font-display" style={{ fontSize: 24, color: "var(--forest)", letterSpacing:"-.01em" }}>
+            {t("Kisah mereka")}
+          </h2>
+          <span className="text-xs flex items-center gap-1" style={{ color: "var(--sage)" }}>{t("Geser")} →</span>
+        </div>
+        <div className="snap-x px-5">
+          {STORIES.map((s, i) => (
+            <div key={s.id} style={{ width: 284 }}>
+              <StoryCard story={s} onOpen={onOpenStory} delay={i * 60} />
             </div>
-            <div className="font-display mt-0.5" style={{ fontSize: 15, color: "var(--forest)" }}>
-              {t("Lihat funnel & outcome kami")}
+          ))}
+        </div>
+      </section>
+
+      {/* Expert Share — streamed as a swipe carousel */}
+      <section className="pt-9">
+        <div className="px-5 flex items-baseline justify-between mb-1">
+          <h2 className="font-display" style={{ fontSize: 24, color: "var(--forest)", letterSpacing: "-.01em" }}>
+            {t("Expert Share")}
+          </h2>
+          <span className="text-xs flex items-center gap-1" style={{ color: "var(--sage)" }}>{t("Geser")} →</span>
+        </div>
+        <p className="px-5 text-[13px] mb-3" style={{ color: "var(--sage)", lineHeight: 1.4 }}>
+          {t("Suara pemimpin perempuan di ekonomi hijau")}
+        </p>
+        <div className="snap-x px-5">
+          {EXPERTS.map((e, i) => (
+            <div key={e.id} style={{ width: 296 }}>
+              <ExpertCard expert={e} onOpen={onOpenExpert} delay={i * 60} />
             </div>
-          </div>
-          <ChevronRight size={20} color="var(--leaf)" />
+          ))}
+        </div>
+      </section>
+
+      {/* Pricing — simplified tier overview */}
+      <section className="px-5 pt-10">
+        <div className="flex items-baseline justify-between mb-1">
+          <h2 className="font-display" style={{ fontSize: 24, color: "var(--forest)", letterSpacing: "-.01em" }}>
+            {t("Empat tingkat, satu misi")}
+          </h2>
+        </div>
+        <p className="text-[13px] mb-3" style={{ color: "var(--sage)", lineHeight: 1.4 }}>
+          {t("Diagnostik & Jalur Karierku selalu gratis. Naik tingkat saat kamu siap.")}
+        </p>
+        <div className="snap-x">
+          {TIERS.map((tier, i) => {
+            const free = tier.id === "gratis";
+            const accent = tier.popular ? "var(--gold)" : free ? "var(--srijau-forest)" : tier.id === "profesional" ? "var(--srijau-wine)" : "var(--srijau-forest)";
+            return (
+              <button
+                key={tier.id}
+                onClick={onOpenCompare}
+                className="card text-left p-4 anim-fade-up flex flex-col"
+                style={{
+                  width: 184, animationDelay: `${i * 60}ms`,
+                  borderColor: tier.popular ? "var(--gold)" : "var(--mist)",
+                  borderWidth: tier.popular ? 2 : 1,
+                }}
+              >
+                {tier.popular && (
+                  <div className="self-start mb-1.5" style={{ padding: "3px 8px", borderRadius: 999, fontSize: 9, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".04em", background: "var(--gold)", color: "#3a2a10" }}>
+                    {t("Paling dipilih")}
+                  </div>
+                )}
+                <div className="font-display" style={{ fontSize: 17, color: "var(--forest)" }}>{lang === "en" ? tier.en : tier.name}</div>
+                <div className="serif-accent" style={{ fontSize: 14, color: "var(--srijau-wine)", lineHeight: 1.25 }}>{lang === "en" ? tier.enBlurb : tier.blurb}</div>
+                <div className="mt-2 flex items-baseline gap-1">
+                  <span className="font-display" style={{ fontSize: 22, color: "var(--forest)", letterSpacing: "-.01em" }}>
+                    {free ? "Rp 0" : `Rp ${tier.pricePerMonth.toLocaleString("id-ID")}`}
+                  </span>
+                  {!free && <span style={{ fontSize: 11, color: "var(--sage)", fontWeight: 600 }}>/{t("bln")}</span>}
+                </div>
+                <div className="mt-2.5 flex flex-col gap-1.5 flex-1">
+                  {tier.perks.slice(0, 3).map((p, j) => (
+                    <div key={j} className="flex items-start gap-1.5 text-[11.5px]" style={{ color: "var(--ink)", lineHeight: 1.3 }}>
+                      <Check size={11} color="var(--srijau-forest)" strokeWidth={3} style={{ marginTop: 2.5, flexShrink: 0 }} />
+                      {trL(p, lang)}
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-3 text-[12px] flex items-center gap-1" style={{ color: accent, fontWeight: 700 }}>
+                  {free ? t("Mulai gratis") : `${t("Pilih")} ${lang === "en" ? tier.en : tier.name}`} →
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        <button onClick={onOpenCompare} className="btn btn-leaf w-full mt-4">
+          {t("Bandingkan semua paket")}
         </button>
-        <div className="text-center mt-4 text-[11px]" style={{ color: "var(--sage)" }}>
+      </section>
+
+      {/* Footer credit */}
+      <section className="px-5 pt-8 pb-4">
+        <div className="text-center text-[11px]" style={{ color: "var(--sage)" }}>
           Srijau · Dewi Sri ✕ Hijau · 2026
         </div>
       </section>
@@ -169,13 +281,13 @@ function HomeScreen({ onOpenStory, onStartDiagnostic, onOpenImpact, onOpenCompar
 }
 
 // ============================ STORY DETAIL ===========================
-function StoryScreen({ story: rawStory, onBack, onStartDiagnostic, onOpenStory }) {
+function StoryScreen({ story: rawStory, onBack, onStartDiagnostic, onOpenStory, onHome }) {
   const t = useT();
   const story = useLocalizedStory(rawStory);
   const others = STORIES.filter(s => s.id !== story.id).slice(0, 2);
   return (
     <div className="scroll-area pb-28" style={{ height: "100%" }}>
-      <Header title={t("Kisah")} onBack={onBack} />
+      <Header title={t("Kisah")} onBack={onBack} onHome={onHome} />
       <div className="relative h-56 overflow-hidden" style={{ background: story.bg }}>
         <div className="grain" style={{ position:"absolute", inset:0 }} />
         <div className="absolute inset-0 flex flex-col justify-end p-5">
@@ -195,6 +307,9 @@ function StoryScreen({ story: rawStory, onBack, onStartDiagnostic, onOpenStory }
       </div>
 
       <article className="px-5 pt-6 flex flex-col gap-4">
+        <div className="text-[12px] flex items-center gap-2" style={{ color: "var(--sage)" }}>
+          <span className="flex items-center gap-1"><Clock size={12} /> 2 menit baca</span><span>·</span><span>📅 Mei 2026</span>
+        </div>
         {story.body.map((p, i) => (
           <p key={i} className="anim-fade-up" style={{ fontSize: 16, lineHeight: 1.6, color: "var(--ink)", textWrap:"pretty", animationDelay: `${i * 80}ms` }}>
             {p}
@@ -230,13 +345,166 @@ function StoryScreen({ story: rawStory, onBack, onStartDiagnostic, onOpenStory }
   );
 }
 
+// ============================ EXPERT SHARE DETAIL ===========================
+function ExpertScreen({ expert, onBack, onStartDiagnostic, onOpenExpert, onHome }) {
+  const t = useT();
+  const lang = useLang();
+  const { Check } = LucideReact;
+  const role = trL(expert.role, lang);
+  const field = trL(expert.field, lang);
+  const hook = trL(expert.hook, lang);
+  const intro = trL(expert.intro, lang);
+  const takeaways = trL(expert.takeaways, lang);
+  const others = EXPERTS.filter(e => e.id !== expert.id).slice(0, 2);
+
+  return (
+    <div className="scroll-area pb-28" style={{ height: "100%" }}>
+      <Header title={t("Wawancara")} onBack={onBack} onHome={onHome} />
+
+      {/* Hero */}
+      <div className="relative overflow-hidden px-5 pt-6 pb-7" style={{ background: expert.bg }}>
+        <div className="grain" style={{ position: "absolute", inset: 0 }} />
+        <div className="relative flex items-center gap-3.5">
+          <div style={{
+            width: 64, height: 64, borderRadius: 20, flexShrink: 0,
+            background: "rgba(255,254,250,.16)", border: "1.5px solid rgba(255,254,250,.55)",
+            display: "grid", placeItems: "center",
+          }}>
+            <span className="serif-accent" style={{ color: "var(--ivory)", fontSize: 34, lineHeight: 1 }}>{expert.initials}</span>
+          </div>
+          <div>
+            <div className="text-[10px] uppercase tracking-wider" style={{ color: "rgba(255,254,250,.82)", fontWeight: 700 }}>
+              {t("Expert Share")}
+            </div>
+            <div className="font-display" style={{ fontSize: 24, color: "var(--ivory)", lineHeight: 1.1 }}>{expert.name}</div>
+            <div className="text-[12.5px] mt-0.5" style={{ color: "rgba(255,254,250,.88)", lineHeight: 1.3 }}>
+              {role} · {expert.org}
+            </div>
+          </div>
+        </div>
+        <div className="relative mt-3 flex flex-wrap gap-1.5">
+          <span className="pill" style={{ background: "rgba(251,248,240,.9)", borderColor: "transparent" }}>
+            <StoryIcon name={expert.icon} size={13} color="var(--srijau-forest)" /> {field}
+          </span>
+          <span className="pill" style={{ background: "rgba(251,248,240,.9)", borderColor: "transparent", color: "var(--srijau-wine)" }}>
+            {expert.city}
+          </span>
+        </div>
+        <div className="relative font-display mt-3" style={{ fontSize: 21, color: "var(--cream)", lineHeight: 1.25, textWrap: "pretty" }}>
+          “{hook}”
+        </div>
+      </div>
+
+      {/* Framing */}
+      <p className="px-5 pt-5" style={{ fontSize: 14.5, lineHeight: 1.6, color: "var(--sage)", textWrap: "pretty", fontStyle: "italic" }}>
+        {intro}
+      </p>
+
+      {/* Q&A */}
+      <article className="px-5 pt-5 flex flex-col">
+        {expert.qa.map((item, i) => {
+          const q = trL(item.q, lang);
+          const a = trL(item.a, lang);
+          return (
+            <section key={i} className="anim-fade-up" style={{ animationDelay: `${i * 70}ms`, paddingBottom: 24, marginBottom: 24, borderBottom: i < expert.qa.length - 1 ? "1px dashed var(--mist)" : "none" }}>
+              <div className="flex items-start gap-3">
+                <div style={{
+                  width: 30, height: 30, borderRadius: 999, flexShrink: 0,
+                  background: "rgba(123,45,63,.09)", border: "1px solid rgba(123,45,63,.2)",
+                  display: "grid", placeItems: "center",
+                }}>
+                  <span className="font-display" style={{ fontSize: 14, color: "var(--srijau-wine)" }}>{i + 1}</span>
+                </div>
+                <h3 className="font-display" style={{ fontSize: 18, lineHeight: 1.3, color: "var(--forest)", textWrap: "pretty" }}>
+                  {q}
+                </h3>
+              </div>
+              <div className="mt-3 flex flex-col gap-3" style={{ paddingLeft: 42 }}>
+                {a.map((p, j) => (
+                  <p key={j} style={{ fontSize: 15.5, lineHeight: 1.62, color: "var(--ink)", textWrap: "pretty" }}>{p}</p>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </article>
+
+      {/* Takeaways */}
+      <section className="px-5">
+        <div className="card p-5" style={{ background: "linear-gradient(180deg, rgba(232,200,150,.4) 0%, var(--ivory) 90%)", borderColor: "rgba(200,155,92,.4)" }}>
+          <div className="text-xs uppercase tracking-wider" style={{ color: "var(--clay)", fontWeight: 700 }}>{t("Pelajaran untukmu")}</div>
+          <div className="mt-3 flex flex-col gap-2.5">
+            {takeaways.map((tk, i) => (
+              <div key={i} className="flex items-start gap-2.5">
+                <div style={{ width: 22, height: 22, borderRadius: 999, background: "rgba(46,105,81,.14)", display: "grid", placeItems: "center", flexShrink: 0, marginTop: 1 }}>
+                  <Check size={13} color="var(--srijau-forest)" strokeWidth={3} />
+                </div>
+                <div style={{ fontSize: 14.5, lineHeight: 1.45, color: "var(--ink)" }}>{tk}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="px-5 mt-7">
+        <div className="card p-5" style={{ background: "linear-gradient(180deg, var(--gold-soft) 0%, var(--cream) 80%)", borderColor: "rgba(216,163,58,.35)" }}>
+          <div className="font-display" style={{ fontSize: 22, color: "var(--forest)", lineHeight: 1.2 }}>
+            {t("Terinspirasi? Temukan jalur hijaumu sendiri.")}
+          </div>
+          <p className="mt-2 text-sm" style={{ color: "var(--ink)" }}>
+            {t("Cek dalam 90 detik. Tujuh pertanyaan, satu jalur yang dipersonalisasi.")}
+          </p>
+          <div className="mt-4">
+            <GoldButton onClick={onStartDiagnostic} full>{t("Mulai cek karier")}</GoldButton>
+          </div>
+        </div>
+      </section>
+
+      {others.length > 0 && (
+        <section className="px-5 mt-8">
+          <h3 className="font-display mb-3" style={{ fontSize: 18, color: "var(--forest)" }}>{t("Pakar lain")}</h3>
+          <div className="flex flex-col gap-3">
+            {others.map((e, i) => <ExpertCard key={e.id} expert={e} onOpen={onOpenExpert} delay={i * 60} />)}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
 // ============================ DIAGNOSTIC ===========================
 function DiagnosticScreen({ onClose, onComplete }) {
   const t = useT();
+  const KEY = "srijau_diagnostic_progress";
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState({});
+  const [recover, setRecover] = useState(null); // { step, answers } when saved progress found
+  const [confirmExit, setConfirmExit] = useState(false);
   const q = DIAGNOSTIC[step];                // canonical (ID) — answer keys
   const qShow = useLocalizedDiagnostic(step); // display copy
+
+  // On mount: look for saved in-progress state.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved.step === "number" && saved.step > 0) setRecover(saved);
+      }
+    } catch (e) {}
+  }, []);
+
+  // Auto-save every change (Fix 1.1 — stability / recovery). Never write the
+  // empty initial state (would clobber a saved session before recovery offer).
+  useEffect(() => {
+    if (recover) return;
+    if (step === 0 && Object.keys(answers).length === 0) return;
+    try { localStorage.setItem(KEY, JSON.stringify({ step, answers })); } catch (e) {}
+  }, [step, answers, recover]);
+
+  function clearSaved() { try { localStorage.removeItem(KEY); } catch (e) {} }
+  function finish(next) { clearSaved(); onComplete(next); }
 
   const value = answers[q.key];
   const isMulti = q.multi;
@@ -252,22 +520,61 @@ function DiagnosticScreen({ onClose, onComplete }) {
       setAnswers(next);
       setTimeout(() => {
         if (step < DIAGNOSTIC.length - 1) setStep(step + 1);
-        else onComplete(next);
+        else finish(next);
       }, 220);
     }
   }
 
   function onNext() {
     if (step < DIAGNOSTIC.length - 1) setStep(step + 1);
-    else onComplete(answers);
+    else finish(answers);
+  }
+
+  function goBack() {
+    if (step > 0) setStep(step - 1);     // back keeps state intact
+    else if (Object.keys(answers).length > 0) setConfirmExit(true);
+    else onClose();
+  }
+
+  function requestClose() {
+    if (Object.keys(answers).length > 0 && step < DIAGNOSTIC.length - 1) setConfirmExit(true);
+    else onClose();
+  }
+
+  // ---- Recovery banner ----
+  if (recover) {
+    return (
+      <div className="flex flex-col h-full items-center justify-center px-6" style={{ background: "var(--cream)" }}>
+        <div className="card p-6 w-full" style={{ maxWidth: 340, borderLeft: "3px solid var(--leaf)", background: "var(--cream)" }}>
+          <div className="text-[11px] uppercase tracking-wider" style={{ color: "var(--leaf)", fontWeight: 700 }}>{t("Selamat datang kembali")}</div>
+          <h2 className="font-display mt-1.5" style={{ fontSize: 21, color: "var(--forest)", lineHeight: 1.2 }}>
+            {t("Kami simpan progresmu sebelumnya.")}
+          </h2>
+          <p className="mt-2 text-sm" style={{ color: "var(--ink)" }}>
+            {t("Lanjut dari Step")} {recover.step + 1}?
+          </p>
+          <div className="mt-5 flex flex-col gap-2">
+            <GoldButton full onClick={() => { setAnswers(recover.answers || {}); setStep(recover.step || 0); setRecover(null); }}>
+              {t("Lanjutkan")}
+            </GoldButton>
+            <button onClick={() => { clearSaved(); setRecover(null); setStep(0); setAnswers({}); }} className="btn btn-ghost w-full">
+              {t("Mulai ulang")}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="flex flex-col h-full" style={{ background: "var(--cream)" }}>
-      {/* Top: grains + close */}
-      <div className="px-5 pt-5 pb-3 flex items-center justify-between" style={{ background: "var(--paper)" }}>
+      {/* Top: back (ChevronLeft) + grains + close */}
+      <div className="px-4 pt-4 pb-3 flex items-center justify-between gap-2" style={{ background: "var(--paper)" }}>
+        <button onClick={goBack} style={{ color: "var(--ink)", padding: 4 }} aria-label={t("Kembali")}>
+          <ChevronLeft size={24} />
+        </button>
         <GrainProgress total={DIAGNOSTIC.length} current={step} />
-        <button onClick={onClose} style={{ color: "var(--sage)" }} className="p-1">
+        <button onClick={requestClose} style={{ color: "var(--sage)", padding: 4 }}>
           <X size={20} />
         </button>
       </div>
@@ -276,7 +583,15 @@ function DiagnosticScreen({ onClose, onComplete }) {
       </div>
 
       {/* Question */}
-      <div key={step} className="flex-1 px-5 pt-6 anim-fade-up scroll-area">
+      <div key={step} className="flex-1 px-5 pt-5 anim-fade-up scroll-area">
+        {/* Fix 2.2 — no-login clarity strip (first step only) */}
+        {step === 0 && (
+          <div className="mb-5 p-3.5" style={{ background: "var(--cream)", borderLeft: "3px solid var(--leaf)", borderRadius: 12, border: "1px solid var(--mist)" }}>
+            <p className="text-[12.5px]" style={{ color: "var(--ink)", lineHeight: 1.5 }}>
+              {t("Diagnostik ini bisa diisi tanpa daftar. Kami simpan jawabanmu sementara di browser kamu — kalau mau simpan permanen dan akses dari device lain, kamu bisa daftar di akhir.")}
+            </p>
+          </div>
+        )}
         <h2 className="font-display" style={{ fontSize: 28, color: "var(--forest)", lineHeight: 1.2, letterSpacing: "-.01em", textWrap:"balance" }}>
           {qShow.q}
         </h2>
@@ -315,30 +630,36 @@ function DiagnosticScreen({ onClose, onComplete }) {
         </div>
       </div>
 
-      {/* Bottom: nav */}
+      {/* Bottom: Lanjut anchored bottom-right (multi-select / final step) */}
       <div
-        className="px-5 py-4 flex items-center justify-between gap-3"
+        className="px-5 py-4 flex items-center justify-end gap-3"
         style={{
           position: "absolute", left: 0, right: 0, bottom: 0,
           background: "linear-gradient(180deg, rgba(251,248,240,0) 0%, var(--cream) 40%)",
         }}
       >
-        <button
-          onClick={() => step > 0 && setStep(step - 1)}
-          disabled={step === 0}
-          className="text-sm flex items-center gap-1"
-          style={{ color: step === 0 ? "var(--mist)" : "var(--leaf)", fontWeight: 600 }}
-        >
-          <ArrowLeft size={16} /> {t("Kembali")}
-        </button>
         {isMulti || step === DIAGNOSTIC.length - 1 ? (
           <GoldButton onClick={canNext ? onNext : undefined}>
-            {step === DIAGNOSTIC.length - 1 ? t("Lihat jalurmu") : t("Lanjut")}
+            {step === DIAGNOSTIC.length - 1 ? t("Lihat Jalur Karierku") : t("Lanjut")}
           </GoldButton>
         ) : (
           <span className="text-xs" style={{ color: "var(--sage)" }}>{t("Pilih untuk lanjut →")}</span>
         )}
       </div>
+
+      {/* Exit confirm (Fix 1.1) */}
+      {confirmExit && (
+        <div className="absolute inset-0 z-50 flex items-end" style={{ background: "rgba(26,22,18,.4)" }}>
+          <div className="w-full anim-fade-up" style={{ background: "var(--cream)", borderRadius: "24px 24px 0 0", padding: "24px 20px calc(24px + env(safe-area-inset-bottom))" }}>
+            <h3 className="font-display" style={{ fontSize: 19, color: "var(--forest)" }}>{t("Keluar dari form?")}</h3>
+            <p className="mt-1.5 text-sm" style={{ color: "var(--ink)" }}>{t("Progres yang belum disimpan akan hilang.")}</p>
+            <div className="mt-5 flex gap-2.5">
+              <button onClick={() => setConfirmExit(false)} className="btn btn-ghost flex-1">{t("Batal")}</button>
+              <button onClick={() => { setConfirmExit(false); onClose(); }} className="btn flex-1" style={{ background: "var(--srijau-wine)", color: "var(--ivory)" }}>{t("Keluar form")}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -350,7 +671,7 @@ function PathwayScreen({ pathway: rawPathway, name="Dewi", onPrimary, onSave, on
   return (
     <div className="scroll-area pb-28" style={{ height: "100%" }}>
       <Header
-        title={t("Jalurmu")}
+        title={t("Jalur Karierku")}
         onBack={onClose}
         right={<button onClick={onSave} style={{ color: "var(--leaf)" }} className="p-1"><Bookmark size={20} /></button>}
       />
@@ -363,7 +684,7 @@ function PathwayScreen({ pathway: rawPathway, name="Dewi", onPrimary, onSave, on
         }} />
         <div className="relative">
           <div className="text-xs uppercase tracking-wider" style={{ color: "var(--leaf)", fontWeight: 700 }}>
-            {t("Srijau Pathway")}
+            {t("Jalur Karierku")}
           </div>
           <div className="mt-4 flex justify-center anim-scale-in">
             <div className="match-ring" style={{ "--p": pathway.match }}>
@@ -500,7 +821,7 @@ function LoginSheet({ onClose, onSaved }) {
         </div>
         <div className="text-center">
           <Bookmark size={28} color="var(--gold)" style={{ margin: "0 auto" }} />
-          <h2 className="font-display mt-2" style={{ fontSize: 22, color: "var(--forest)" }}>{t("Simpan jalurmu")}</h2>
+          <h2 className="font-display mt-2" style={{ fontSize: 22, color: "var(--forest)" }}>{t("Simpan Jalur Karierku")}</h2>
           <p className="text-sm mt-1" style={{ color: "var(--sage)", textWrap: "pretty" }}>
             {t("Satu ketuk untuk menyimpan dan menerima pengingat lembut.")}
           </p>
@@ -530,7 +851,7 @@ function LoginSheet({ onClose, onSaved }) {
 
 // ============================ MY JOURNEY ===========================
 function JourneyScreen({ pathway: rawPathway, name, progress, onAct, onCheckIn, outcomeAsked, onOpenOpps,
-                         tierId, lang, onOpenMatch, onLockedMatch, onOpenResults, onTool }) {
+                         tierId, lang, onOpenMatch, onLockedMatch, onOpenResults, onTool, onOpenRaport, onOpenEco }) {
   const t = useT();
   const pathway = useLocalizedPathway(rawPathway);
   const tier = tierById(tierId || "gratis");
@@ -567,6 +888,23 @@ function JourneyScreen({ pathway: rawPathway, name, progress, onAct, onCheckIn, 
           </span>
         </div>
       </section>
+
+      {/* Raport Srijau strip — always visible, opens N20 */}
+      <section className="px-5 mt-4">
+        <RaportStrip tierId={tierId} lang={lang} onOpen={onOpenRaport} />
+      </section>
+
+      {/* EcoPulse strip — Profesional only (support, not a CTA) */}
+      {tierId === "profesional" && (
+        <section className="px-5 mt-3">
+          <EcoBerandaStrip
+            lang={lang}
+            onOpen={() => onOpenEco()}
+            onReport={() => onOpenEco("report")}
+            onAction={() => onOpenEco("action")}
+          />
+        </section>
+      )}
 
       {/* Quick-action tools — tier-aware, locked ones open a paywall */}
       <section className="px-5 mt-4">
@@ -611,7 +949,7 @@ function JourneyScreen({ pathway: rawPathway, name, progress, onAct, onCheckIn, 
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--clay)", fontWeight: 700 }}>
-                {t("Jalur tersimpan")}
+                {t("Jalur Karierku")}
               </div>
               <div className="font-display mt-1" style={{ fontSize: 18, color: "var(--forest)", lineHeight: 1.2 }}>
                 {pathway.title}
@@ -786,26 +1124,36 @@ function JourneyScreen({ pathway: rawPathway, name, progress, onAct, onCheckIn, 
 }
 
 // ============================ OPPORTUNITIES ===========================
+const OPPS_FILTER_DEFAULT = { workType: "Semua", commitment: "Semua", level: "Semua", mature40: false };
+function loadOppsFilters() {
+  try { const s = localStorage.getItem("srijau_opps_filters"); if (s) return { ...OPPS_FILTER_DEFAULT, ...JSON.parse(s) }; } catch (e) {}
+  return { ...OPPS_FILTER_DEFAULT };
+}
+
 function OppsScreen({ onOpenJob, onOpenCourse }) {
   const t = useT();
-  const [active, setActive] = useState(new Set());
   const [view, setView] = useState("jobs"); // jobs | courses
+  const [filters, setFilters] = useState(loadOppsFilters);
 
-  function toggle(f) {
-    const next = new Set(active);
-    next.has(f) ? next.delete(f) : next.add(f);
-    setActive(next);
-  }
+  useEffect(() => {
+    try { localStorage.setItem("srijau_opps_filters", JSON.stringify(filters)); } catch (e) {}
+  }, [filters]);
 
-  const filteredJobs = useMemo(() => {
-    if (active.size === 0) return JOBS;
-    return JOBS.filter(j => [...active].every(f => j.tags.includes(f) || (f === "Lokasi" && j.city !== "Remote")));
-  }, [active]);
+  function setF(key, val) { setFilters(f => ({ ...f, [key]: val })); }
+  const dirty = filters.workType !== "Semua" || filters.commitment !== "Semua" || filters.level !== "Semua" || filters.mature40;
 
-  const filteredCourses = useMemo(() => {
-    if (active.size === 0) return COURSES;
-    return COURSES.filter(c => [...active].every(f => c.tags.includes(f)));
-  }, [active]);
+  const filteredJobs = useMemo(() => JOBS.filter(j =>
+    (filters.workType === "Semua" || j.workType === filters.workType) &&
+    (filters.commitment === "Semua" || j.commitment === filters.commitment) &&
+    (filters.level === "Semua" || j.level === filters.level) &&
+    (!filters.mature40 || j.mature40)
+  ), [filters]);
+
+  const groups = [
+    { label: t("Tipe kerja"), key: "workType", opts: ["Semua", "Remote", "Hybrid", "On-site"] },
+    { label: t("Komitmen"), key: "commitment", opts: ["Semua", "Penuh waktu", "Paruh waktu", "Freelance", "Kontrak"] },
+    { label: t("Tingkat"), key: "level", opts: ["Semua", "Pemula", "Menengah", "Senior"] },
+  ];
 
   return (
     <div className="scroll-area pb-28" style={{ height: "100%" }}>
@@ -838,22 +1186,33 @@ function OppsScreen({ onOpenJob, onOpenCourse }) {
         </div>
       </div>
 
-      {/* Filters */}
-      <div className="px-5 pt-4">
-        <div className="text-[11px] uppercase tracking-wider mb-2" style={{ color: "var(--leaf)", fontWeight: 700 }}>
-          {t("Sesuai realitasmu")}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
-            <ConstraintPill key={f} label={t(f)} active={active.has(f)} onClick={() => toggle(f)} />
+      {/* Filters — jobs only */}
+      {view === "jobs" && (
+        <div className="px-5 pt-4 flex flex-col gap-3">
+          {groups.map((g) => (
+            <div key={g.key}>
+              <div className="text-[11px] uppercase tracking-wider mb-1.5" style={{ color: "var(--leaf)", fontWeight: 700 }}>{g.label}</div>
+              <div className="flex flex-wrap gap-2">
+                {g.opts.map((o) => (
+                  <ConstraintPill key={o} label={t(o)} active={filters[g.key] === o} onClick={() => setF(g.key, o)} />
+                ))}
+              </div>
+            </div>
           ))}
-          {active.size > 0 && (
-            <button onClick={() => setActive(new Set())} className="text-xs ml-auto" style={{ color: "var(--clay)", fontWeight: 600 }}>
-              {t("Hapus filter")}
-            </button>
-          )}
+          <div>
+            <div className="text-[11px] uppercase tracking-wider mb-1.5" style={{ color: "var(--leaf)", fontWeight: 700 }}>{t("Usia ramah")}</div>
+            <div className="flex flex-wrap items-center gap-2">
+              <ConstraintPill label={t("Semua")} active={!filters.mature40} onClick={() => setF("mature40", false)} />
+              <ConstraintPill label={t("Ramah usia matang (40+)")} active={filters.mature40} onClick={() => setF("mature40", true)} />
+              {dirty && (
+                <button onClick={() => setFilters({ ...OPPS_FILTER_DEFAULT })} className="text-xs ml-auto" style={{ color: "var(--clay)", fontWeight: 600 }}>
+                  {t("Hapus filter")}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* List */}
       <div className="px-5 mt-5 flex flex-col gap-3">
@@ -862,9 +1221,7 @@ function OppsScreen({ onOpenJob, onOpenCourse }) {
             <EmptyState label={t("Belum ada lowongan yang cocok dengan filtermu.")} />
           ) : filteredJobs.map((j) => <JobCard key={j.id} job={j} onOpen={() => onOpenJob(j)} />)
         ) : (
-          filteredCourses.length === 0 ? (
-            <EmptyState label={t("Belum ada kursus yang cocok dengan filtermu.")} />
-          ) : filteredCourses.map((c) => <CourseCard key={c.id} course={c} onOpen={() => onOpenCourse(c)} />)
+          COURSES.map((c) => <CourseCard key={c.id} course={c} onOpen={() => onOpenCourse(c)} />)
         )}
       </div>
     </div>
@@ -958,7 +1315,7 @@ function OppDetailSheet({ kind, item, onClose, onAct }) {
               )}
               <li className="text-sm flex items-start gap-2" style={{ color: "var(--ink)" }}>
                 <Check size={14} color="var(--leaf)" style={{ marginTop: 3, flexShrink: 0 }} />
-                {t("Selaras dengan jalur tersimpanmu")}
+                {t("Selaras dengan jalur karier kamu")}
               </li>
             </ul>
           </div>
@@ -1099,13 +1456,13 @@ function ImpactScreen({ onBack, onOpenOps }) {
 }
 
 Object.assign(window, {
-  HomeScreen, StoryScreen, DiagnosticScreen, PathwayScreen,
+  HomeScreen, StoryScreen, ExpertScreen, DiagnosticScreen, PathwayScreen,
   LoginSheet, JourneyScreen, OppsScreen, ImpactScreen, OppDetailSheet,
   ProfileScreen, EditProfileSheet, SubscriptionSheet, CancelSubSheet,
 });
 
 // ============================ PROFILE ===========================
-function ProfileScreen({ profile, lang, setLang, onEdit, onChangePlan, onCancelSub, onSignOut, onReferral, onAlumni }) {
+function ProfileScreen({ profile, lang, setLang, onEdit, onChangePlan, onCancelSub, onSignOut, onReferral, onAlumni, onSurveyDash, onOpenImpact }) {
   const t = useT();
   const tier = tierById(profile.tierId);
   const isPaid = tier.id !== "gratis";
@@ -1305,6 +1662,14 @@ function ProfileScreen({ profile, lang, setLang, onEdit, onChangePlan, onCancelS
           </div>
           <ChevronRight size={16} />
         </button>
+        {/* Internal link — survey results dashboard (N16) */}
+        <button onClick={onSurveyDash} className="w-full text-center mt-4 text-[11px]" style={{ color: "var(--sage)", fontWeight: 600 }}>
+          {t("Dashboard hasil survei")} →
+        </button>
+        {/* Internal link — partner funnel & outcomes (moved off the home screen) */}
+        <button onClick={onOpenImpact} className="w-full text-center mt-2 text-[11px]" style={{ color: "var(--sage)", fontWeight: 600 }}>
+          {t("Untuk mitra & dampak")} · {t("Lihat funnel & outcome kami")} →
+        </button>
       </section>
     </div>
   );
@@ -1497,7 +1862,7 @@ function SubscriptionSheet({ currentTierId, lang, onClose, onChoose }) {
             </button>
           )}
           <div className="text-center text-[11px]" style={{ color: "var(--sage)" }}>
-            {t("Kamu tetap punya akses penuh ke diagnostik dan Pathway Card.")}
+            {t("Kamu tetap punya akses penuh ke diagnostik dan Jalur Karierku.")}
           </div>
           <button onClick={onClose} className="text-sm" style={{ color: "var(--sage)", fontWeight: 600 }}>
             {t("Tutup")}

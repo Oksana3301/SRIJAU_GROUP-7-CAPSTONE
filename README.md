@@ -64,21 +64,34 @@ vite-app/
 ├── vercel.json
 ├── .gitignore
 └── src/
-    ├── globals.js        # publishes React + hooks to window (imported first)
-    ├── main.jsx          # entry: imports modules in order, renders <App/>
-    ├── styles.css        # design-system tokens + component CSS
-    ├── tweaks-panel.jsx  # in-app Tweaks panel
-    ├── data.jsx          # mock data, tiers, i18n dictionaries
-    ├── components.jsx    # UI primitives + Lucide shim + i18n helpers
-    ├── screens.jsx       # core app screens
-    ├── landing.jsx       # marketing landing page
-    ├── tiers.jsx         # tier comparison + paywall
-    ├── journey2.jsx      # matchmaking + results/validation
-    ├── assist.jsx        # career assistant, CV builder, mock interview
-    ├── mentor.jsx        # mentor match, sessions, referral, payment
-    ├── ops.jsx           # operations / value-stream analysis
-    └── app.jsx           # root component (publishes window.App)
+    ├── globals.js         # publishes React + hooks to window (imported first)
+    ├── main.jsx           # entry: imports modules in order, renders <App/>
+    ├── styles.css         # design-system tokens + component CSS (synced from root)
+    ├── tweaks-panel.jsx   # in-app Tweaks panel
+    ├── data.jsx           # mock data, tiers, articles, i18n dictionaries
+    ├── components.jsx     # UI primitives + Lucide shim + i18n helpers
+    ├── impact.jsx         # impact-measurement + methodology pages
+    ├── screens.jsx        # core app screens (Beranda, story, profile)
+    ├── bidang.jsx         # green-field explainer pages + "Belajar bidang" row
+    ├── insight.jsx        # Insight hub + /insight list + article reader
+    ├── expertshare.jsx    # Research Share (Reset Trend) content + reader
+    ├── journey_layers.jsx # progressive-disclosure layers (result reveal → quiet beranda)
+    ├── landing.jsx        # marketing landing page
+    ├── tiers.jsx          # tier comparison + paywall
+    ├── journey2.jsx       # matchmaking + results/validation
+    ├── assist.jsx         # career assistant, CV builder, mock interview
+    ├── mentor.jsx         # mentor match, sessions, referral, payment
+    ├── ops.jsx            # operations / value-stream analysis
+    ├── survey.jsx         # pre-pilot survey flow
+    ├── mentor_raport.jsx  # mentor rapport / session report
+    ├── ecopulse.jsx       # EcoPulse signal strip + hub
+    └── app.jsx            # root component (publishes window.App)
 ```
+
+> The import **order** in `main.jsx` mirrors the `<script>` order in the root
+> `Srijau Green Jobs.html` exactly. If you add a file, register it in both
+> places at the same position, and re-sync `styles.css` from the root's main
+> `<style>` block on any CSS change.
 
 > **Note on production polish:** Tailwind CDN prints a console notice that it's
 > intended for development. It works fine on Vercel, but for a fully optimized

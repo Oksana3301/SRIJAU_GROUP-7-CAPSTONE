@@ -51,7 +51,7 @@ function TierComparisonScreen({ currentTierId, lang, onClose, onChoose }) {
               <div style={{ minWidth: 360 }}>
                 {/* header row */}
                 <div style={{
-                  display: "grid", gridTemplateColumns: "1.5fr repeat(4, 1fr)",
+                  display: "grid", gridTemplateColumns: "1.5fr repeat(4, minmax(0, 1fr))",
                   position: "sticky", top: 0, background: "var(--ivory)", zIndex: 2,
                   borderBottom: "1px solid var(--mist)",
                 }}>
@@ -78,7 +78,7 @@ function TierComparisonScreen({ currentTierId, lang, onClose, onChoose }) {
                 {/* feature rows */}
                 {COMPARISON.map((row, ri) => (
                   <div key={ri} style={{
-                    display: "grid", gridTemplateColumns: "1.5fr repeat(4, 1fr)",
+                    display: "grid", gridTemplateColumns: "1.5fr repeat(4, minmax(0, 1fr))",
                     borderBottom: ri < COMPARISON.length - 1 ? "1px solid var(--mist)" : "none",
                     background: ri % 2 ? "rgba(241,234,224,.4)" : "transparent",
                   }}>
@@ -141,7 +141,7 @@ function TierComparisonScreen({ currentTierId, lang, onClose, onChoose }) {
             {sel === "gratis" ? t("Mulai gratis") : `${t("Pilih")} ${lang === "en" ? tierById(sel).en : tierById(sel).name}`}
           </GoldButton>
           <div className="text-center text-[11px]" style={{ color: "var(--sage)" }}>
-            {t("Kamu tetap punya akses penuh ke diagnostik dan Pathway Card.")}
+            {t("Kamu tetap punya akses penuh ke diagnostik dan Jalur Karierku.")}
           </div>
         </section>
       </div>
@@ -192,7 +192,7 @@ function PaywallSheet({ cap, featureLabel, currentTierId, lang, onClose, onUpgra
           <PaywallRow icon={<Check size={15} color="var(--srijau-forest)" />} label={t("Harga")}
             value={`${price} · ${t("batal kapan saja")}`} />
           <PaywallRow icon={<Check size={15} color="var(--leaf)" />} label={t("Apa yang tetap gratis")}
-            value={t("Diagnostik, Pathway Card, & telusur peluang")} />
+            value={t("Diagnostik, Jalur Karierku, & telusur peluang")} />
         </div>
 
         <div className="mt-4 text-sm serif-accent" style={{ color: "var(--srijau-wine)", fontSize: 17, lineHeight: 1.3 }}>

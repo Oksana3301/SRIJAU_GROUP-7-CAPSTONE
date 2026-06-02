@@ -147,11 +147,11 @@ function MentorSessionRoom({ booking, lang, onClose, onComplete }) {
           <div className="card p-4 flex flex-col gap-2">
             {(lang === "en" ? [
               "Agenda: review your CV + top 2 matches",
-              "Bring: your Pathway Card screenshot",
+              "Bring: your Jalur Karierku screenshot",
               "Goal: decide your first application this week",
             ] : [
               "Agenda: review CV + 2 match teratas",
-              "Bawa: tangkapan layar Pathway Card-mu",
+              "Bawa: tangkapan layar Jalur Karierku-mu",
               "Tujuan: tentukan lamaran pertama minggu ini",
             ]).map((n, i) => (
               <div key={i} className="flex items-start gap-2.5 text-sm" style={{ color: "var(--ink)" }}>
